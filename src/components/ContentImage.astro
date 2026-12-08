@@ -1,16 +1,33 @@
 ---
 import { Image } from "astro:assets";
 
-const { path, style, class: className } = Astro.props;
+interface Props {
+  /** Image path as stored by Pages CMS, e.g. `/images/map.png`. */
+  path: string;
+  alt?: string;
+  class?: string;
+  style?: string;
+}
 
-const images = import.meta.glob(
+const { path, alt = "", style, class: className } = Astro.props;
+
+// Pages CMS stores paths relative to its media root (`src/assets`), so the
+// path is resolved against the bundled assets here instead of `public/`.
+const images = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/images/**/*.{apng,avif,gif,jpeg,jpg,png,svg,webp}",
 );
+
+const loader = images[`/src/assets${path}`];
+if (!loader) {
+  throw new Error(`Content image not found: src/assets${path}`);
+}
+
+const image = (await loader()).default;
 ---
 
 <Image
-  src={images[`/src/assets${path}`]()}
-  alt=""
+  src={image}
+  alt={alt}
   layout="constrained"
   class={className}
   style={style}

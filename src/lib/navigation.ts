@@ -1,17 +1,24 @@
-import { getEntry } from "astro:content";
+import { getSingleton } from "~/lib/content";
 
-const global = await getEntry("global", "global");
+export interface NavItem {
+  title: string;
+  href: string;
+  /** Regular expression source matched against the current pathname. */
+  test?: string;
+}
 
-export const navItemsPrimary = [
+const global = await getSingleton("global");
+
+export const navItemsPrimary: NavItem[] = [
   {
     title: global.data.navItemPlaces,
     href: "/app/sk/map/zoznam",
-    test: "^\/app\/sk\/map\/",
+    test: "^/app/sk/map/",
   },
   {
     title: global.data.navItemGuides,
     href: "/navody",
-    test: "^\/(?:navody|zivotne-situacie)(?:\/|$)",
+    test: "^/(?:navody|zivotne-situacie)(?:/|$)",
   },
   {
     title: global.data.navItemContact,
@@ -23,13 +30,13 @@ export const navItemsPrimary = [
   },
 ];
 
-export const navItemsSecondary = [
+export const navItemsSecondary: NavItem[] = [
   {
     title: global.data.navItemTerms,
-    url: "/vop",
+    href: "/vop",
   },
   {
     title: global.data.navItemGdpr,
-    url: "/gdpr",
+    href: "/gdpr",
   },
 ];

@@ -2,16 +2,16 @@ name: Algolia Index
 on:
   schedule:
     # Nightly at 02:30 UTC (03:30 CET / 04:30 CEST)
-    - cron: '30 2 * * *'
+    - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
       type:
         description: Index type to sync (leave empty to sync all)
         type: choice
         required: false
-        default: ''
+        default: ""
         options:
-          - ''
+          - ""
           - guides_categories
           - guides_journeys
           - places
@@ -20,7 +20,7 @@ on:
         description: Single object ID to sync (requires type)
         type: string
         required: false
-        default: ''
+        default: ""
   repository_dispatch:
     types:
       - algolia-index
@@ -36,7 +36,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
       - name: NPM Install
         run: npm ci
       - name: Resolve Inputs

@@ -484,7 +484,7 @@ content:
   - name: cookieconsent
     label: Cookie Consent
     type: file
-    path: content/footer.yaml
+    path: content/cookieconsent.yaml
     fields:
       - name: consentTitle
         label: Consent title

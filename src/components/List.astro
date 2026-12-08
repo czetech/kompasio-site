@@ -1,5 +1,10 @@
 ---
-const { columns } = Astro.props;
+interface Props {
+  /** Lay the items out in up to three columns on wider screens. */
+  columns?: boolean;
+}
+
+const { columns = false } = Astro.props;
 ---
 
 <div

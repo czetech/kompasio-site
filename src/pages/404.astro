@@ -1,12 +1,8 @@
 ---
-import { getEntry } from "astro:content";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Section from "~/components/Section.astro";
-
-const contact = await getEntry("contact", "contact");
 ---
 
 <BaseLayout>
-  <Section heading="Stránka nenájdená">
-  </Section>
+  <Section heading="Stránka nenájdená" />
 </BaseLayout>

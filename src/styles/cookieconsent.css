@@ -1,3 +1,8 @@
+/*
+ * Theme for vanilla-cookieconsent v2, using the site colours from
+ * src/styles/global.css (the variables cannot be shared because this file is
+ * also bundled standalone for the PHP app).
+ */
 :root {
   --cc-bg: hsl(0, 0%, 95%);
   --cc-text: hsl(240, 100%, 50%);

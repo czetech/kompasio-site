@@ -5,6 +5,23 @@ permissions:
   contents: read
   packages: write
 jobs:
+  check:
+    name: Type check and format
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: NPM Install
+        run: npm ci
+      - name: Check
+        run: npm run check
+
   image:
     name: Build image
     permissions:
@@ -81,10 +98,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
       - name: NPM Install
         run: npm ci
       - name: Vite build
-        run: npx vite --config vite.cookieconsent.config.js build
+        run: npm run build:cookieconsent
       - name: Upload as artifacts
         uses:
           # yamllint disable-line rule:line-length
@@ -98,7 +119,7 @@ jobs:
     name: Trigger Deploy
     runs-on: ubuntu-24.04
     steps:
-    - name: Dispatch
-      run: gh api repos/czetech/kompasio-deploy/dispatches -f event_type=site
-      env:
-        GH_TOKEN: ${{ secrets.DEPLOY_TRIGGER_TOKEN }}
+      - name: Dispatch
+        run: gh api repos/czetech/kompasio-deploy/dispatches -f event_type=site
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TRIGGER_TOKEN }}

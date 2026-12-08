@@ -1,69 +1,84 @@
 import type { Component } from "solid-js";
-import { createResource, createSignal, onMount, createMemo } from "solid-js";
-import { algoliasearch } from "algoliasearch";
-import Scrollable from "~/components/Scrollable.tsx";
-import ResultJourney from "~/components/ResultJourney.tsx";
-import ResultPlace from "~/components/ResultPlace.tsx";
-import { makeEventListener } from "@solid-primitives/event-listener";
+import {
+  For,
+  Match,
+  Switch,
+  createMemo,
+  createResource,
+  createSignal,
+  onMount,
+} from "solid-js";
+import type {
+  TransitionBeforePreparationEvent,
+  TransitionBeforeSwapEvent,
+} from "astro:transitions/client";
 import { navigate } from "astro:transitions/client";
+import { makeEventListener } from "@solid-primitives/event-listener";
 import SearchIcon from "lucide-solid/icons/search";
 import ArrowUp from "lucide-solid/icons/arrow-up";
 import X from "lucide-solid/icons/x";
+import Scrollable from "~/components/Scrollable.tsx";
+import ResultJourney from "~/components/ResultJourney.tsx";
+import ResultPlace from "~/components/ResultPlace.tsx";
+import { searchAll } from "~/lib/search";
 
-const Search: Component = (props) => {
-  const client = algoliasearch(
-    "82UVQ4A8PK",
-    "7ae17487a91af2d6759e1ff809892bb7",
-  );
+type Tab = "places" | "guides";
 
-  const search = async (query) =>
-    await client.search({
-      requests: [
-        { indexName: "places", query: query, hitsPerPage: 100 },
-        { indexName: "guides_journeys", query: query, hitsPerPage: 100 },
-        { indexName: "places_categories", query: query, hitsPerPage: 10 },
-        { indexName: "guides_categories", query: query, hitsPerPage: 10 },
-      ],
-    });
+const PLACES_CATEGORY_ORIGIN = "https://kompasio.sk/app/sk/map/kategoria/";
 
-  const [referrer, setReferrer] = createSignal("");
+/**
+ * Search page. The query lives in the `?q=` parameter; the nav's search box
+ * navigates to this page with `history: "replace"` on every keystroke, and the
+ * handlers below turn those same-page navigations into a plain state update
+ * instead of a full view transition.
+ */
+const Search: Component = () => {
   const [query, setQuery] = createSignal("");
-  const [tab, setTab] = createSignal("places");
-  const [response] = createResource(query, search);
+  const [tab, setTab] = createSignal<Tab>("places");
+  // An empty query matches every record, so it is not sent to Algolia, and the
+  // results of an earlier query are hidden once the query is cleared.
+  const hasQuery = () => query().trim() !== "";
+  const [response] = createResource(
+    () => (hasQuery() ? query() : null),
+    searchAll,
+  );
+  const results = () => (hasQuery() ? response() : undefined);
 
-  const isSamePage = (e) => {
-    const fromUrl = new URL(e.from);
-    const toUrl = new URL(e.to);
+  const isSamePage = (event: { from: URL; to: URL }) => {
+    const fromUrl = new URL(event.from);
+    const toUrl = new URL(event.to);
     fromUrl.search = "";
     toUrl.search = "";
     return fromUrl.href === toUrl.href;
   };
 
-  const setQueryUrl = (url) => {
-    setQuery(url.searchParams.get("q"));
+  const setQueryFromUrl = (url: URL) => {
+    setQuery(url.searchParams.get("q") ?? "");
   };
 
-  const handleAstroBeforePreparation = (e) => {
-    if (isSamePage(e)) e.loader = async () => {};
+  const handleAstroBeforePreparation = (
+    event: TransitionBeforePreparationEvent,
+  ) => {
+    if (isSamePage(event)) event.loader = async () => {};
   };
 
-  const handleAstroBeforeSwap = (e) => {
-    if (isSamePage(e)) {
-      e.swap = () => {};
-      e.viewTransition.skipTransition();
-      setQueryUrl(e.to);
+  const handleAstroBeforeSwap = (event: TransitionBeforeSwapEvent) => {
+    if (isSamePage(event)) {
+      event.swap = () => {};
+      event.viewTransition.skipTransition();
+      setQueryFromUrl(event.to);
     }
   };
 
   const handleClose = () => {
     const previous = sessionStorage.getItem("searchReturnTo");
     sessionStorage.removeItem("searchReturnTo");
-    navigate(previous || "/");
+    void navigate(previous || "/");
   };
 
-  const resultsCount = createMemo(
-    () => response()?.results[0]?.nbHits + response()?.results[1]?.nbHits,
-  );
+  const placesCount = () => results()?.places.nbHits ?? 0;
+  const guidesCount = () => results()?.journeys.nbHits ?? 0;
+  const resultsCount = createMemo(() => placesCount() + guidesCount());
 
   onMount(() => {
     makeEventListener(
@@ -73,7 +88,7 @@ const Search: Component = (props) => {
     );
     makeEventListener(document, "astro:before-swap", handleAstroBeforeSwap);
 
-    setQueryUrl(new URL(window.location.href));
+    setQueryFromUrl(new URL(window.location.href));
   });
 
   return (
@@ -84,62 +99,66 @@ const Search: Component = (props) => {
             <SearchIcon class="h-5 w-5" />
             <span>
               <Switch fallback="Zadajte hľadaný výraz">
-                <Match when={query() && !resultsCount()}>
+                <Match when={hasQuery() && !resultsCount()}>
                   Nenašli sa žiadne výsledky
                 </Match>
-                <Match when={query() && resultsCount() === 1}>
+                <Match when={hasQuery() && resultsCount() === 1}>
                   <span>Nájdený {resultsCount()} výsledok</span>
                 </Match>
                 <Match
-                  when={query() && resultsCount() > 1 && resultsCount() < 5}
+                  when={hasQuery() && resultsCount() > 1 && resultsCount() < 5}
                 >
                   <span>Nájdené {resultsCount()} výsledky</span>
                 </Match>
-                <Match when={query() && resultsCount() >= 5}>
+                <Match when={hasQuery() && resultsCount() >= 5}>
                   <span>Nájdených {resultsCount()} výsledkov</span>
                 </Match>
               </Switch>
             </span>
           </p>
           <div class="text-vibrant-blue flex flex-col gap-y-2">
-            <div
+            <button
+              type="button"
               class="flex items-center gap-x-2"
               onClick={() => setTab("places")}
             >
               <ArrowUp
-                class="bg-vibrant-blue text-shuttle-white h-4 w-4 rounded-full"
-                style={{ transform: `rotate(${90}deg)` }}
+                class={`bg-vibrant-blue text-shuttle-white h-4 w-4 rotate-90
+                  rounded-full`}
               />
               <p
                 classList={{ "font-semibold": tab() === "places" }}
                 class="lg:font-semibold"
               >
-                Miesta ({response()?.results[0]?.nbHits ?? 0})
+                Miesta ({placesCount()})
               </p>
-            </div>
-            <div
+            </button>
+            <button
+              type="button"
               class="flex items-center gap-x-2"
               onClick={() => setTab("guides")}
             >
               <ArrowUp
-                class="bg-vibrant-blue text-shuttle-white h-4 w-4 rounded-full"
-                style={{ transform: `rotate(${90}deg)` }}
+                class={`bg-vibrant-blue text-shuttle-white h-4 w-4 rotate-90
+                  rounded-full`}
               />
               <p
                 classList={{ "font-semibold": tab() === "guides" }}
                 class="lg:font-semibold"
               >
-                Návody ({response()?.results[1]?.nbHits ?? 0})
+                Návody ({guidesCount()})
               </p>
-            </div>
+            </button>
           </div>
         </div>
         <button
+          type="button"
+          aria-label="Zavrieť vyhľadávanie"
           class={`text-vibrant-blue relative right-[-8px] flex h-8 w-8
             items-center rounded-full border-2 p-1`}
           onClick={handleClose}
         >
-          <X class="" />
+          <X />
         </button>
       </div>
       <div class="grid h-full xl:grid-cols-2">
@@ -148,10 +167,10 @@ const Search: Component = (props) => {
             <div
               class={"mb-8 flex flex-wrap gap-x-4 gap-y-2 overflow-x-clip pt-4"}
             >
-              <For each={response()?.results[2]?.hits}>
+              <For each={results()?.placeCategories.hits}>
                 {(category) => (
                   <a
-                    href={`https://kompasio.sk/app/sk/map/kategoria/${category.alias}`}
+                    href={`${PLACES_CATEGORY_ORIGIN}${category.alias ?? ""}`}
                     class={`text-shuttle-white bg-vibrant-blue rounded-full px-2
                     text-sm text-nowrap`}
                   >
@@ -162,7 +181,7 @@ const Search: Component = (props) => {
             </div>
 
             <div class="flex flex-col gap-y-4">
-              <For each={response()?.results[0]?.hits}>
+              <For each={results()?.places.hits}>
                 {(item) => <ResultPlace item={item} />}
               </For>
             </div>
@@ -173,7 +192,7 @@ const Search: Component = (props) => {
             <div
               class={"mb-8 flex flex-wrap gap-x-4 gap-y-2 overflow-x-clip pt-4"}
             >
-              <For each={response()?.results[3]?.hits}>
+              <For each={results()?.guideCategories.hits}>
                 {(category) => (
                   <a
                     href={`/navody/${category.slug}`}
@@ -187,7 +206,7 @@ const Search: Component = (props) => {
             </div>
 
             <div class="flex flex-col gap-y-4">
-              <For each={response()?.results[1]?.hits}>
+              <For each={results()?.journeys.hits}>
                 {(item) => <ResultJourney item={item} />}
               </For>
             </div>

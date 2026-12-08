@@ -1,12 +1,21 @@
 ---
 import { getCollection } from "astro:content";
-
+import type { InferGetStaticPropsType } from "astro";
+import BookOpen from "lucide-solid/icons/book-open";
+import ListCheck from "lucide-solid/icons/list-check";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Section from "~/components/Section.astro";
 import List from "~/components/List.astro";
 import Item from "~/components/Item.astro";
-import BookOpen from "lucide-solid/icons/book-open";
-import ListCheck from "lucide-solid/icons/list-check";
+import { journeyStepPath } from "~/lib/journeys";
+
+export const getStaticPaths = async () =>
+  (await getCollection("guidesCategories")).map((category) => ({
+    params: { category: category.id },
+    props: { category },
+  }));
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { category } = Astro.props;
 
@@ -14,33 +23,24 @@ const journeys = await getCollection(
   "guidesJourneys",
   ({ data }) => data.active && data.category === category.data.uuid,
 );
-
-export const getStaticPaths = async () => {
-  return (await getCollection("guidesCategories")).map((category) => ({
-    params: { category: category.id },
-    props: { category },
-  }));
-};
 ---
 
 <BaseLayout>
   <Section heading={category.data.title}>
     <List>
-      {
-        journeys.map((journey) => (
-          <Item
-            heading={journey.data.title}
-            href={`/zivotne-situacie/${journey.id}`}
-            description={journey.data.description}
-          >
-            {journey.data.type === "journey" ? (
-              <ListCheck slot="icon" />
-            ) : (
-              <BookOpen slot="icon" />
-            )}
-          </Item>
-        ))
-      }
+      {journeys.map((journey) => (
+        <Item
+          heading={journey.data.title}
+          href={journeyStepPath(journey.id, 0)}
+          description={journey.data.description}
+        >
+          {journey.data.type === "journey" ? (
+            <ListCheck slot="icon" />
+          ) : (
+            <BookOpen slot="icon" />
+          )}
+        </Item>
+      ))}
     </List>
   </Section>
 </BaseLayout>

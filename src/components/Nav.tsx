@@ -1,23 +1,34 @@
-import type { Component } from "solid-js";
+import type { ParentComponent } from "solid-js";
 import {
-  createSignal,
-  onMount,
+  For,
+  Show,
   createEffect,
-  onCleanup,
   createMemo,
+  createSignal,
   on,
+  onMount,
 } from "solid-js";
 import Circle from "./Circle.tsx";
-import Search from "lucide-solid/icons/search";
+import SearchIcon from "lucide-solid/icons/search";
 import X from "lucide-solid/icons/x";
 import { makeEventListener } from "@solid-primitives/event-listener";
 import { createPresence } from "@solid-primitives/presence";
 import { navigate } from "astro:transitions/client";
+import type { NavItem } from "~/lib/navigation";
 
-const Nav: Component = (props) => {
-  let searchInputRef;
+interface NavProps {
+  navItems: NavItem[];
+  /** Current pathname, or `null` when rendered as a partial for the PHP app. */
+  pathname: string | null;
+  searchPlaceholder: string;
+  /** Only navigate to the search page; never open the inline search box. */
+  searchRedirectOnly: boolean;
+}
 
-  const searchPathname = "/vyhladavanie";
+const SEARCH_PATHNAME = "/vyhladavanie";
+
+const Nav: ParentComponent<NavProps> = (props) => {
+  let searchInputRef!: HTMLInputElement;
 
   const [pathname, setPathname] = createSignal(props.pathname);
   const [isTransitioning, setIsTransitioning] = createSignal(false);
@@ -32,7 +43,7 @@ const Nav: Component = (props) => {
   const { isVisible: isLogoInvisible, isMounted: isLogoBackground } =
     createPresence(isSearchOpen, { transitionDuration: 250 });
 
-  const isSearchPathname = () => window.location.pathname === searchPathname;
+  const isSearchPathname = () => window.location.pathname === SEARCH_PATHNAME;
 
   const initSearch = () => {
     if (isSearchPathname()) {
@@ -52,7 +63,7 @@ const Nav: Component = (props) => {
     initSearch();
   };
 
-  const handleKeydown = (event) => {
+  const handleKeydown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       setIsMenuOpen(false);
     }
@@ -64,22 +75,25 @@ const Nav: Component = (props) => {
 
   const handleSearchClick = () => {
     if (!isSearchPathname()) {
-      const currentPage = window.location.href.replace(window.location.origin, '');
+      const currentPage = window.location.href.replace(
+        window.location.origin,
+        "",
+      );
       sessionStorage.setItem("searchReturnTo", currentPage);
-      navigate(searchPathname);
+      void navigate(SEARCH_PATHNAME);
       if (props.searchRedirectOnly) return;
     }
     setIsSearchOpen(true);
   };
 
-  const handleSearchClearClick = (e) => {
+  const handleSearchClearClick = (event: MouseEvent) => {
     setSearchQuery("");
     searchInputRef.focus();
     event.stopPropagation();
   };
 
-  const handleSearchInput = (e) => {
-    setSearchQuery(e.currentTarget.value);
+  const handleSearchInput = (event: InputEvent) => {
+    setSearchQuery((event.currentTarget as HTMLInputElement).value);
   };
 
   createEffect(() => {
@@ -102,9 +116,9 @@ const Nav: Component = (props) => {
       searchQuery,
       (searchQuery) => {
         if (isSearchOpen()) {
-          const url = new URL(searchPathname, window.location.href);
+          const url = new URL(SEARCH_PATHNAME, window.location.href);
           if (searchQuery) url.searchParams.set("q", searchQuery);
-          navigate(url, { history: "replace" });
+          void navigate(url.href, { history: "replace" });
         }
       },
       { defer: true },
@@ -149,7 +163,7 @@ const Nav: Component = (props) => {
           }}
         >
           <div class="p-1">
-            <Search class="h-5 w-5" />
+            <SearchIcon class="h-5 w-5" />
           </div>
           <input
             ref={searchInputRef}
@@ -165,6 +179,7 @@ const Nav: Component = (props) => {
           />
           <Show when={isSearchOpen()}>
             <button
+              type="button"
               onClick={handleSearchClearClick}
               class="p-1 duration-250"
               classList={{ "opacity-0": !searchQuery() }}
@@ -174,7 +189,7 @@ const Nav: Component = (props) => {
           </Show>
         </div>
         <div class="flex justify-end md:w-48">
-          <button data-nav-menu-button onClick={handleMenuClick}>
+          <button type="button" data-nav-menu-button onClick={handleMenuClick}>
             <Circle>
               <svg
                 class="[&_path]:duration-250"
@@ -185,9 +200,9 @@ const Nav: Component = (props) => {
                 stroke="currentColor"
                 stroke-width="2"
               >
-                <path d="M3 6h18"></path>
-                <path d="M3 12h18"></path>
-                <path d="M3 18h18"></path>
+                <path d="M3 6h18" />
+                <path d="M3 12h18" />
+                <path d="M3 18h18" />
               </svg>
             </Circle>
           </button>
@@ -212,20 +227,20 @@ const Nav: Component = (props) => {
             }
           >
             <For each={props.navItems}>
-              {(navItem, index) => {
-                const isActive = createMemo(() =>
-                  navItem.test
-                    ? new RegExp(navItem.test).test(pathname())
-                    : navItem.href === pathname(),
-                );
+              {(navItem) => {
+                const isActive = createMemo(() => {
+                  const current = pathname();
+                  if (current == null) return false;
+                  return navItem.test
+                    ? new RegExp(navItem.test).test(current)
+                    : navItem.href === current;
+                });
                 return (
                   <a
                     href={navItem.href}
                     class={`border-current/50 md:not-first:pl-4
                     md:not-last:border-r-2 md:not-last:pr-4`}
-                    classList={{
-                      "font-semibold": isActive(),
-                    }}
+                    classList={{ "font-semibold": isActive() }}
                   >
                     {navItem.title}
                   </a>

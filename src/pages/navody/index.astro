@@ -1,17 +1,17 @@
 ---
-import { getCollection, getEntry } from "astro:content";
-import path from "pathe";
-
+import { getCollection } from "astro:content";
+import BookOpen from "lucide-solid/icons/book-open";
+import ListCheck from "lucide-solid/icons/list-check";
 import Section from "~/components/Section.astro";
 import Item from "~/components/Item.astro";
 import List from "~/components/List.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import BookOpen from "lucide-solid/icons/book-open";
-import ListCheck from "lucide-solid/icons/list-check";
+import { getSingleton } from "~/lib/content";
+import { journeyStepPath } from "~/lib/journeys";
 
 const categories = await getCollection("guidesCategories");
 
-const guides = await getEntry("guides", "guides");
+const guides = await getSingleton("guides");
 
 const featuredJourneys = await getCollection(
   "guidesJourneys",
@@ -21,35 +21,31 @@ const featuredJourneys = await getCollection(
 
 <BaseLayout>
   <Section heading="Kategórie">
-    <List columns={true}>
-      {
-        categories.map((category) => (
-          <Item
-            heading={category.data.title}
-            href={path.join("/navody", category.id)}
-            description={category.data.description}
-          />
-        ))
-      }
+    <List columns>
+      {categories.map((category) => (
+        <Item
+          heading={category.data.title}
+          href={`/navody/${category.id}`}
+          description={category.data.description}
+        />
+      ))}
     </List>
   </Section>
   <Section heading="Vybrané návody">
     <List>
-      {
-        featuredJourneys.map((journey) => (
-          <Item
-            heading={journey.data.title}
-            href={path.join("/zivotne-situacie", journey.id)}
-            description={journey.data.description}
-          >
-            {journey.data.type === "journey" ? (
-              <ListCheck slot="icon" />
-            ) : (
-              <BookOpen slot="icon" />
-            )}
-          </Item>
-        ))
-      }
+      {featuredJourneys.map((journey) => (
+        <Item
+          heading={journey.data.title}
+          href={journeyStepPath(journey.id, 0)}
+          description={journey.data.description}
+        >
+          {journey.data.type === "journey" ? (
+            <ListCheck slot="icon" />
+          ) : (
+            <BookOpen slot="icon" />
+          )}
+        </Item>
+      ))}
     </List>
   </Section>
 </BaseLayout>

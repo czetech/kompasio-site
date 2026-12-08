@@ -62,7 +62,8 @@
 
 .gradient {
   /* Solid color for browser compatibility (gradient not work on FF 125) */
-  @apply bg-vibrant-blue from-vibrant-blue-dark via-vibrant-blue to-vibrant-blue-light bg-linear-to-r;
+  @apply bg-vibrant-blue from-vibrant-blue-dark via-vibrant-blue
+    to-vibrant-blue-light bg-linear-to-r;
 }
 
 .markdown {

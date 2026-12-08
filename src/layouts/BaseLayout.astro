@@ -6,25 +6,28 @@ import "@fontsource/poppins/600.css";
 import "~/styles/global.css";
 import Footer from "~/components/Footer.astro";
 import Header from "~/components/Header.astro";
-import { getEntry } from "astro:content";
+import { getSingleton } from "~/lib/content";
+
+interface Props {
+  /** Lock the page to the viewport height (pages with their own scroll area). */
+  strictHeight?: boolean;
+}
 
 const { strictHeight = false } = Astro.props;
 
-const global = await getEntry("global", "global");
+const global = await getSingleton("global");
 ---
 
-<html lang="en">
+<html lang="sk">
   <head>
     <meta charset="utf-8" />
     <meta name="author" content="Modrá hliadka" />
     <meta name="application-name" content="Kompasio" />
     <meta name="description" content={global.data.metaDescription} />
     <meta name="generator" content={Astro.generator} />
-    {
-      global.data.metaKeywords && (
-        <meta name="keywords" content={global.data.metaKeywords.join()} />
-      )
-    }
+    {global.data.metaKeywords && (
+      <meta name="keywords" content={global.data.metaKeywords.join()} />
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta property="og:description" content={global.data.metaDescription} />
     <meta
@@ -40,7 +43,7 @@ const global = await getEntry("global", "global");
   </head>
   <body class="text-space-blue bg-shuttle-white">
     <div
-      class="flex min-h-dvh flex-col"
+      class="flex flex-col"
       class:list={{ "min-h-dvh": !strictHeight, "h-dvh": strictHeight }}
     >
       <Header />

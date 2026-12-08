@@ -1,41 +1,51 @@
-import type { Component } from "solid-js";
-import { splitProps, createSignal, createMemo, onMount } from "solid-js";
+import type { JSX, ParentComponent } from "solid-js";
+import { createMemo, createSignal, onMount, splitProps } from "solid-js";
 import { makeResizeObserver } from "@solid-primitives/resize-observer";
 
-const Shrinkwrap: Component = (props) => {
-  let containerRef;
-  let contentRef;
+interface ShrinkwrapProps extends JSX.HTMLAttributes<HTMLDivElement> {
+  /** Element placed right after the content, e.g. a breadcrumb separator. */
+  after?: JSX.Element;
+}
 
-  const [, otherProps] = splitProps(props, ["class"]);
+/**
+ * Keeps `after` glued to the end of inline `children` even when the children
+ * wrap onto several lines: the trailing element is shifted by the difference
+ * between the inline content's width and its block container.
+ */
+const Shrinkwrap: ParentComponent<ShrinkwrapProps> = (props) => {
+  let containerRef!: HTMLDivElement;
+  let contentRef!: HTMLDivElement;
+
+  const [local, divProps] = splitProps(props, ["class", "after", "children"]);
 
   const [widthDiff, setWidthDiff] = createSignal(0);
 
   const translateX = createMemo(() =>
-    widthDiff ? `translateX(${widthDiff()}px)` : null,
+    widthDiff() ? `translateX(${widthDiff()}px)` : undefined,
   );
 
-  const handleContainerResizeObserver = () => {
+  const handleContainerResize = () => {
     const { width: containerWidth } = containerRef.getBoundingClientRect();
     const { width: contentWidth } = contentRef.getBoundingClientRect();
     setWidthDiff(contentWidth - containerWidth);
   };
 
   onMount(() => {
-    makeResizeObserver(handleContainerResizeObserver).observe(containerRef);
+    makeResizeObserver(handleContainerResize).observe(containerRef);
   });
 
   return (
     <div
       class="flex"
-      classList={{ [props.class]: props.class }}
-      {...otherProps}
+      classList={{ [local.class ?? ""]: !!local.class }}
+      {...divProps}
     >
       <div ref={containerRef}>
         <div ref={contentRef} class="inline">
-          {props.children}
+          {local.children}
         </div>
       </div>
-      <div style={{ transform: translateX() }}>{props.after}</div>
+      <div style={{ transform: translateX() }}>{local.after}</div>
     </div>
   );
 };

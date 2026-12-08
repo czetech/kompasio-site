@@ -1,15 +1,21 @@
 ---
 import Markdown from "~/components/Markdown.astro";
 
-const { heading, href, description, icon } = Astro.props;
+interface Props {
+  heading: string;
+  href: string;
+  description: string;
+}
+
+const { heading, href, description } = Astro.props;
 ---
 
 <div class="flex flex-col gap-y-2 md:gap-y-3">
   <hr class="border-red-orange" />
   <a
     href={href}
-    class={`text-vibrant-blue text-xl font-semibold hover:underline md:text-2xl
-      flex gap-x-2 items-center`}
+    class={`text-vibrant-blue flex items-center gap-x-2 text-xl font-semibold
+      hover:underline md:text-2xl`}
   >
     <slot name="icon" />
     <span>{heading}</span>

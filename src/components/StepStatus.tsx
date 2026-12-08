@@ -1,52 +1,56 @@
 import type { Component } from "solid-js";
-import { journeyStore } from "~/stores/journey";
 import { createMemo } from "solid-js";
 import Check from "lucide-solid/icons/check";
 import Ellipsis from "lucide-solid/icons/ellipsis";
+import { journeyStore } from "~/stores/journey";
+import type { GuideTask } from "~/content/schemas";
 
-const StepStatus: Component = (props) => {
-  const tasks = props.stepTasks ?? [];
+interface StepStatusProps {
+  journeyUuid: string;
+  stepUuid: string;
+  stepTasks?: GuideTask[];
+  class?: string;
+}
+
+const VIEW_BOX_SIZE = 32;
+const STROKE_WIDTH = 4;
+const VIEW_BOX_HALF = VIEW_BOX_SIZE / 2;
+const ICON_SIZE = VIEW_BOX_SIZE - STROKE_WIDTH * 2;
+const ICON_XY = (VIEW_BOX_SIZE - ICON_SIZE) / 2;
+const RADIUS = (VIEW_BOX_SIZE - STROKE_WIDTH) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/** Circular progress indicator for one step: task ratio, then a check mark. */
+const StepStatus: Component<StepStatusProps> = (props) => {
+  const tasks = () => props.stepTasks ?? [];
   const stepState = journeyStore.getStepState(
     props.journeyUuid,
     props.stepUuid,
   );
 
-  const viewBoxSize = 32;
-  const strokeWidth = 4;
-  const viewBoxHalfSize = viewBoxSize / 2;
-  const iconSize = viewBoxSize - strokeWidth * 2;
-  const iconXY = (viewBoxSize - iconSize) / 2;
-  const radius = (viewBoxSize - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const progressOffset = () => circumference * (1 - percentage());
-  const iconAttrs = {
-    class: "text-frontier-gray duration-250",
-    size: iconSize,
-    x: iconXY,
-    y: iconXY,
-  };
-  const circleAttrs = {
-    cx: viewBoxHalfSize,
-    cy: viewBoxHalfSize,
-    fill: "transparent",
-    r: radius,
-    "stroke-width": strokeWidth,
-  };
-
   const percentage = createMemo(() => {
-    if (!tasks.length) return 0;
-    let completedTaskCount = 0;
-    tasks.forEach((task) => {
-      completedTaskCount += +(stepState()?.tasks?.[task.uuid]?.isDone ?? false);
-    });
-    return completedTaskCount / tasks.length;
+    const all = tasks();
+    if (!all.length) return 0;
+    const done = all.filter(
+      (task) => stepState()?.tasks?.[task.uuid]?.isDone,
+    ).length;
+    return done / all.length;
   });
 
-  const isCompleted = createMemo(() => stepState()?.isCompleted);
+  const isCompleted = createMemo(() => stepState()?.isCompleted ?? false);
+  const progressOffset = () => CIRCUMFERENCE * (1 - percentage());
+
+  const circleAttrs = {
+    cx: String(VIEW_BOX_HALF),
+    cy: String(VIEW_BOX_HALF),
+    fill: "transparent",
+    r: String(RADIUS),
+    "stroke-width": String(STROKE_WIDTH),
+  };
 
   return (
     <svg
-      viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`}
+      viewBox={`0 0 ${VIEW_BOX_SIZE} ${VIEW_BOX_SIZE}`}
       class={props.class}
       aria-label={`Priebeh: ${Math.round(percentage() * 100)}%`}
     >
@@ -55,21 +59,24 @@ const StepStatus: Component = (props) => {
         {...circleAttrs}
       />
       <Ellipsis
+        class="text-frontier-gray duration-250"
         classList={{ "opacity-0": !percentage() || isCompleted() }}
-        {...iconAttrs}
+        size={ICON_SIZE}
+        x={ICON_XY}
+        y={ICON_XY}
       />
       <circle
         class="stroke-green-500 motion-safe:duration-250"
-        stroke-dasharray={circumference}
-        stroke-dashoffset={progressOffset()}
+        stroke-dasharray={String(CIRCUMFERENCE)}
+        stroke-dashoffset={String(progressOffset())}
         stroke-linecap="round"
-        transform={`rotate(-90 ${viewBoxHalfSize} ${viewBoxHalfSize})`}
+        transform={`rotate(-90 ${VIEW_BOX_HALF} ${VIEW_BOX_HALF})`}
         {...circleAttrs}
       />
       <circle
-        cx={viewBoxHalfSize}
-        cy={viewBoxHalfSize}
-        r={radius + strokeWidth / 2}
+        cx={VIEW_BOX_HALF}
+        cy={VIEW_BOX_HALF}
+        r={RADIUS + STROKE_WIDTH / 2}
         class="fill-green-500"
         classList={{ "opacity-0": !isCompleted() }}
       />
@@ -80,9 +87,9 @@ const StepStatus: Component = (props) => {
         }}
         stroke-width="4"
         stroke-linecap="round"
-        size={iconSize}
-        x={iconXY}
-        y={iconXY}
+        size={ICON_SIZE}
+        x={ICON_XY}
+        y={ICON_XY}
       />
     </svg>
   );

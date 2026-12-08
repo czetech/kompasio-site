@@ -1,29 +1,37 @@
 import type { Component } from "solid-js";
-import { createSignal, onMount, createEffect, onCleanup } from "solid-js";
+import { Show, createEffect, createSignal, onMount } from "solid-js";
 import { createPresence } from "@solid-primitives/presence";
+import { makeEventListener } from "@solid-primitives/event-listener";
 import ListOrdered from "lucide-solid/icons/list-ordered";
 import X from "lucide-solid/icons/x";
 
-const StepListToggle: Component = () => {
-  let buttonRef;
+const PRESENCE_OPTIONS = { transitionDuration: 100 };
 
-  const openClosePresenceOptions = { transitionDuration: 100 };
+/**
+ * Floating button that opens the step list on small screens. The list itself
+ * is a sibling styled with `peer-[.is-open]:` variants, so this component only
+ * toggles the `is-open` class on its parent.
+ */
+const StepListToggle: Component = () => {
+  let buttonRef!: HTMLButtonElement;
 
   const [isOpen, setIsOpen] = createSignal(false);
-  const { isVisible: isOpenVisible, isMounted: isOpenMounted } = createPresence(
+  const { isMounted: isOpenMounted } = createPresence(
     () => !isOpen(),
-    openClosePresenceOptions,
+    PRESENCE_OPTIONS,
   );
-  const { isVisible: isCloseVisible, isMounted: isCloseMounted } =
-    createPresence(isOpen, openClosePresenceOptions);
+  const { isMounted: isCloseMounted } = createPresence(
+    isOpen,
+    PRESENCE_OPTIONS,
+  );
 
-  const parentClassList = () => buttonRef.parentElement.classList;
+  const parentClassList = () => buttonRef.parentElement!.classList;
 
   const handleClick = () => {
     setIsOpen((isOpen) => !isOpen);
   };
 
-  const handleKeydown = (event) => {
+  const handleKeydown = (event: KeyboardEvent) => {
     if (event.key === "Escape" && isOpen()) setIsOpen(false);
   };
 
@@ -33,16 +41,13 @@ const StepListToggle: Component = () => {
 
   onMount(() => {
     parentClassList().add("peer");
-    document.addEventListener("keydown", handleKeydown);
-
-    onCleanup(() => {
-      document.removeEventListener("keydown", handleKeydown);
-    });
+    makeEventListener(document, "keydown", handleKeydown);
   });
 
   return (
     <button
       ref={buttonRef}
+      type="button"
       aria-controls="step-list-content"
       aria-label="Zoznam krokov"
       class={`bg-vibrant-blue text-shuttle-white fixed right-6 bottom-6 flex

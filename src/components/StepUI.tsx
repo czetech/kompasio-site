@@ -1,17 +1,25 @@
 import type { Component } from "solid-js";
-import { onMount, createSignal, createEffect, createMemo } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import { For, Show, createSignal, onMount } from "solid-js";
 import { createPresence } from "@solid-primitives/presence";
 import Check from "lucide-solid/icons/check";
-
 import StepButton from "./StepButton.tsx";
-import InlineButton from "./InlineButton";
+import InlineButton from "./InlineButton.tsx";
 import { journeyStore } from "~/stores/journey";
+import type { GuideTask } from "~/content/schemas";
 
-const StepUI: Component = (props) => {
-  let checkRef;
+interface StepUIProps {
+  journeyUuid: string;
+  stepUuid: string;
+  stepTasks?: GuideTask[];
+  /** Whether another step follows; changes the wording of the button. */
+  hasNextStep: boolean;
+}
 
-  const tasks = props.stepTasks ?? [];
+/** Task checklist and "done" button of one journey step. */
+const StepUI: Component<StepUIProps> = (props) => {
+  let checkRef!: SVGSVGElement;
+
+  const tasks = () => props.stepTasks ?? [];
   const stepState = journeyStore.getStepState(
     props.journeyUuid,
     props.stepUuid,
@@ -24,14 +32,14 @@ const StepUI: Component = (props) => {
     });
 
   const isAllTasksDone = () =>
-    tasks.every((task) => stepState()?.tasks?.[task.uuid]?.isDone);
+    tasks().every((task) => stepState()?.tasks?.[task.uuid]?.isDone);
 
-  const handleTaskInput = (taskUuid) => (e) => {
+  const handleTaskInput = (taskUuid: string) => (event: InputEvent) => {
     journeyStore.setTaskDone(
       props.journeyUuid,
       props.stepUuid,
       taskUuid,
-      e.currentTarget.checked,
+      (event.currentTarget as HTMLInputElement).checked,
     );
   };
 
@@ -46,27 +54,31 @@ const StepUI: Component = (props) => {
   };
 
   onMount(() => {
-    const checkRefPath = checkRef.firstChild;
-    checkRefPath.style.setProperty(
-      "--path-length",
-      `${checkRefPath.getTotalLength()}px`,
-    );
+    // The check mark is drawn with a stroke-dashoffset animation that needs
+    // the real path length.
+    const checkPath = checkRef.querySelector("path");
+    if (checkPath) {
+      checkPath.style.setProperty(
+        "--path-length",
+        `${checkPath.getTotalLength()}px`,
+      );
+    }
   });
 
   return (
     <div class="border-red-orange mb-6 border-y py-3 md:mb-8 md:py-4">
-      <Show when={tasks.length}>
+      <Show when={tasks().length}>
         <div class="mb-4 flex flex-col gap-y-3 md:mb-6 md:gap-y-4">
           <p class="text-red-orange font-semibold">Úlohy:</p>
-          <For each={tasks}>
+          <For each={tasks()}>
             {(task) => (
               <div class="flex items-center gap-x-3 md:gap-x-4">
                 <input
                   type="checkbox"
                   id={`task-${task.uuid}`}
-                  checked={stepState()?.tasks?.[task.uuid]?.isDone}
+                  checked={stepState()?.tasks?.[task.uuid]?.isDone ?? false}
                   onInput={handleTaskInput(task.uuid)}
-                  disabled={stepState()?.isCompleted}
+                  disabled={stepState()?.isCompleted ?? false}
                   class={`peer accent-red-orange h-5 w-5 flex-none
                   enabled:cursor-pointer md:h-6 md:w-6`}
                 />
@@ -91,7 +103,7 @@ const StepUI: Component = (props) => {
           }}
           class="justify-self-center duration-250"
         >
-          {props.nextStepId ? "Vybavené, poďme ďalej!" : "Hotovo!"}
+          {props.hasNextStep ? "Vybavené, poďme ďalej!" : "Hotovo!"}
         </StepButton>
         <div
           classList={{ invisible: isCompleteMounted() }}

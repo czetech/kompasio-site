@@ -2,15 +2,38 @@ import { createStore, produce } from "solid-js/store";
 import { createRoot, batch, createMemo } from "solid-js";
 import { makePersisted, storageSync } from "@solid-primitives/storage";
 
-const createJourneyStore = () => {
-  const STORAGE_KEY = "journeyStore";
+/**
+ * Per-visitor progress through guide journeys, persisted in localStorage and
+ * synced between tabs. Keyed by the content uuids so that renaming a journey or
+ * step in the CMS does not lose progress.
+ */
 
-  const [state, setState] = makePersisted(createStore({}), {
+export interface TaskState {
+  isDone?: boolean;
+}
+
+export interface StepState {
+  isCompleted?: boolean;
+  tasks?: Record<string, TaskState>;
+}
+
+export interface JourneyState {
+  steps?: Record<string, StepState>;
+}
+
+export interface JourneyStoreState {
+  journeys?: Record<string, JourneyState>;
+}
+
+const STORAGE_KEY = "journeyStore";
+
+const createJourneyStore = () => {
+  const [state, setState] = makePersisted(createStore<JourneyStoreState>({}), {
     name: STORAGE_KEY,
     sync: storageSync,
   });
 
-  const ensureStep = (journeyUuid, stepUuid) => {
+  const ensureStep = (journeyUuid: string, stepUuid: string) => {
     setState(
       produce((state) => {
         state.journeys ??= {};
@@ -21,46 +44,56 @@ const createJourneyStore = () => {
     );
   };
 
-  const getStepState = (journeyUuid, stepUuid) =>
+  const getStepState = (journeyUuid: string, stepUuid: string) =>
     createMemo(() => state.journeys?.[journeyUuid]?.steps?.[stepUuid]);
 
-  const setCompleted = (journeyUuid, stepUuid, isCompleted) => {
+  const setCompleted = (
+    journeyUuid: string,
+    stepUuid: string,
+    isCompleted: boolean,
+  ) => {
     batch(() => {
       ensureStep(journeyUuid, stepUuid);
       setState(
         produce((state) => {
-          state.journeys[journeyUuid].steps[stepUuid].isCompleted = isCompleted;
+          state.journeys![journeyUuid]!.steps![stepUuid]!.isCompleted =
+            isCompleted;
         }),
       );
     });
   };
 
-  const setTaskDone = (journeyUuid, stepUuid, taskUuid, isDone) => {
+  const setTaskDone = (
+    journeyUuid: string,
+    stepUuid: string,
+    taskUuid: string,
+    isDone: boolean,
+  ) => {
     batch(() => {
       ensureStep(journeyUuid, stepUuid);
       setState(
         produce((state) => {
-          state.journeys[journeyUuid].steps[stepUuid].tasks ??= {};
-          state.journeys[journeyUuid].steps[stepUuid].tasks[taskUuid] ??= {};
-          state.journeys[journeyUuid].steps[stepUuid].tasks[taskUuid].isDone =
-            isDone;
+          const step = state.journeys![journeyUuid]!.steps![stepUuid]!;
+          step.tasks ??= {};
+          step.tasks[taskUuid] ??= {};
+          step.tasks[taskUuid].isDone = isDone;
         }),
       );
     });
   };
 
-  const deleteStep = (journeyUuid, stepUuid) => {
+  const deleteStep = (journeyUuid: string, stepUuid: string) => {
     setState(
       produce((state) => {
-        delete state.journeys[journeyUuid].steps[stepUuid];
+        delete state.journeys?.[journeyUuid]?.steps?.[stepUuid];
       }),
     );
   };
 
-  const deleteJourney = (journeyUuid) => {
+  const deleteJourney = (journeyUuid: string) => {
     setState(
       produce((state) => {
-        delete state.journeys[journeyUuid];
+        delete state.journeys?.[journeyUuid];
       }),
     );
   };

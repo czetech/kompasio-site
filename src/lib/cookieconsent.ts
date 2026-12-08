@@ -1,55 +1,102 @@
 import "vanilla-cookieconsent";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "../styles/cookieconsent.css";
-import content from "../../content/cookieconsent.yaml";
+import rawContent from "../../content/cookieconsent.yaml";
+import type { CookieConsentContent } from "../content/schemas";
 
-const BASE_URL = "https://kompasio.sk";
-const CONSENT_ENDPOINT = `${BASE_URL}/app/sk/map/cookies/store-consent`;
+/**
+ * Cookie consent banner shared by the Astro site and the PHP places app.
+ *
+ * Loaded in `BaseLayout.astro`, and also built standalone as an IIFE
+ * (`vite.cookieconsent.config.ts`) that the deploy copies over the PHP app's
+ * `frontend/assets/js/cookieconsent.js`, so this file must not depend on Astro.
+ *
+ * Pinned to vanilla-cookieconsent 2.8.0 on purpose: every later release
+ * (2.8.1+ and 3.x) treats the consent cookie written by 2.8.0 as invalid, so
+ * every visitor who already chose would be asked again.
+ *
+ * Responsibilities:
+ * - Google Consent Mode defaults (everything denied) and updates on consent.
+ * - Loading Google Tag Manager.
+ * - Mirroring each consent decision to the PHP app, which stores it in the
+ *   `cookie_consent` table (see docs/php/api.md).
+ */
+
+const content = rawContent as CookieConsentContent;
+
+const CONSENT_ENDPOINT = "https://kompasio.sk/app/sk/map/cookies/store-consent";
 const GTM_ID = "GTM-WLZ82XGH";
+const ANALYTICS_CATEGORY = "analytics";
 
-let cookieConsent: ReturnType<typeof initCookieConsent>;
+interface ConsentData {
+  /** Id of the consent record in the PHP app, returned by the endpoint. */
+  id?: string;
+}
 
-export const runCookieConsent = () => {
-  function gtag() {
-    dataLayer.push(arguments);
+declare global {
+  interface Window {
+    dataLayer: unknown[];
+  }
+}
+
+let cookieConsent: CookieConsent | undefined;
+
+// GTM expects the `arguments` object itself on the data layer, not an array.
+function gtag(..._args: unknown[]) {
+  window.dataLayer.push(arguments);
+}
+
+const updateGtm = (cookie: SavedCookieContent) => {
+  gtag("consent", "update", {
+    analytics_storage: cookie.level.includes(ANALYTICS_CATEGORY)
+      ? "granted"
+      : "denied",
+  });
+};
+
+/**
+ * Sends the consent to the PHP app. The endpoint reads classic form fields
+ * (`id`, `url`, `cookie[level][]`) and answers `{ "id": "<uuid>" }`; the id is
+ * kept in the consent cookie so later changes update the same record.
+ */
+const storeConsent = async (cc: CookieConsent, cookie: SavedCookieContent) => {
+  const data = cc.get("data") as ConsentData | null | undefined;
+
+  const body = new URLSearchParams();
+  body.set("id", data?.id ?? "");
+  body.set("url", window.location.href);
+  for (const category of cookie.level) {
+    body.append("cookie[level][]", category);
   }
 
-  const updateGTM = (cookie) => {
-    console.log("updateGTM", cookie);
-    const isAnalytics = cookie.level.includes("analytics");
-
-    gtag("consent", "update", {
-      analytics_storage: isAnalytics ? "granted" : "denied",
+  try {
+    const response = await fetch(CONSENT_ENDPOINT, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body,
     });
-  };
-
-  const storeConsent = async (cookie, currentData) => {
-    try {
-      const response = await fetch(CONSENT_ENDPOINT, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          id: currentData?.id,
-          cookie: cookie,
-          url: window.location.href,
-        }),
-      });
-
-      if (response.ok) {
-        const responseData = await response.json();
-
-        cookieConsent.set("data", {
-          value: { id: responseData.id },
-        });
-      }
-    } catch (error) {
-      console.error("[Cookie Consent] Failed to store consent:", error);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
     }
-  };
+    const result = (await response.json()) as { id?: string };
+    if (result.id) {
+      cc.set("data", { value: { id: result.id } });
+    }
+  } catch (error) {
+    console.error("[Cookie Consent] Failed to store consent:", error);
+  }
+};
 
+const loadGtm = () => {
+  window.dataLayer.push({ event: "gtm.js", "gtm.start": Date.now() });
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+  document.head.appendChild(script);
+};
+
+export const runCookieConsent = () => {
   window.dataLayer ??= [];
   gtag("consent", "default", {
     ad_storage: "denied",
@@ -58,25 +105,26 @@ export const runCookieConsent = () => {
     analytics_storage: "denied",
   });
 
-  cookieConsent = initCookieConsent();
-  cookieConsent.run({
+  const cc = window.initCookieConsent();
+  cookieConsent = cc;
+
+  cc.run({
     cookie_expiration: 365,
     cookie_necessary_only_expiration: 91,
-    // cookie_domain: "kompasio.sk",
     current_lang: "sk",
     autoclear_cookies: true,
 
+    // Runs on the first decision and on every later page load with a valid
+    // consent, so GTM always starts with the current state.
     onAccept: (cookie) => {
-      updateGTM(cookie);
+      updateGtm(cookie);
     },
-
-    onChange: (cookie, changed_categories) => {
-      updateGTM(cookie);
-      storeConsent(cookie, cookieConsent.get("data"));
+    onFirstAction: (_preferences, cookie) => {
+      void storeConsent(cc, cookie);
     },
-
-    onFirstAction: (user_preferences, cookie) => {
-      storeConsent(cookie);
+    onChange: (cookie) => {
+      updateGtm(cookie);
+      void storeConsent(cc, cookie);
     },
 
     languages: {
@@ -137,7 +185,7 @@ export const runCookieConsent = () => {
               title: content.settingsBlocksAnalyticsTitle,
               description: content.settingsBlocksAnalyticsDescription,
               toggle: {
-                value: "analytics",
+                value: ANALYTICS_CATEGORY,
                 enabled: false,
                 readonly: false,
               },
@@ -167,15 +215,28 @@ export const runCookieConsent = () => {
     },
   });
 
-  dataLayer.push({
-    event: "gtm.js",
-    "gtm.start": new Date().getTime(),
-  });
+  loadGtm();
+};
 
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-  document.head.appendChild(script);
+/**
+ * Opens the settings modal for `[data-cc="c-settings"]` buttons the library
+ * did not bind itself. It binds them only once at start-up, which misses
+ * buttons rendered later (view transitions) or inside shadow DOM (the
+ * header/footer partials embedded in the PHP app). Clicks on buttons it did
+ * bind are already handled, and it marks them with `preventDefault()`.
+ */
+const handleSettingsClick = (event: Event) => {
+  if (event.defaultPrevented) return;
+  const target = event
+    .composedPath()
+    .find(
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && node.dataset.cc === "c-settings",
+    );
+  if (target && cookieConsent) {
+    event.preventDefault();
+    cookieConsent.showSettings(0);
+  }
 };
 
 if (document.readyState === "loading") {
@@ -184,8 +245,4 @@ if (document.readyState === "loading") {
   runCookieConsent();
 }
 
-document.addEventListener("astro:page-load", () => {
-  document.querySelectorAll("[data-cc='c-settings']").forEach((el) => {
-    el.addEventListener("click", () => cookieConsent.showSettings());
-  });
-});
+document.addEventListener("click", handleSettingsClick);

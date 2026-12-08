@@ -12,6 +12,7 @@ export const partial = true;
 // - Inner: contains our own Tailwind CSS. Without the outer boundary,
 //   our :host and wildcard selectors would leak out and style the host page.
 ---
+
 <style set:html={fontCss}></style>
 <div>
   <template shadowrootmode="open">

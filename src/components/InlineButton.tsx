@@ -1,13 +1,19 @@
-import type { Component } from "solid-js";
+import type { Component, JSX } from "solid-js";
 
-const InlineButton: Component = (props) => {
-  const handleKeydown = (event) => {
-    if (["Enter", " "].indexOf(event.key) !== -1) event.target.click();
+type InlineButtonProps = JSX.HTMLAttributes<HTMLSpanElement>;
+
+/** A button rendered as inline text, used inside running sentences. */
+const InlineButton: Component<InlineButtonProps> = (props) => {
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      (event.currentTarget as HTMLElement).click();
+    }
   };
 
   return (
     <span
-      onKeydown={handleKeydown}
+      onKeyDown={handleKeydown}
       role="button"
       tabindex="0"
       class="cursor-pointer font-medium underline"

@@ -1,7 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import path from "pathe";
-
+import type { InferGetStaticPropsType } from "astro";
+import BookOpen from "lucide-solid/icons/book-open";
+import ListCheck from "lucide-solid/icons/list-check";
+import ChevronRight from "lucide-solid/icons/chevron-right";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import StepUI from "~/components/StepUI.tsx";
 import StepPagination from "~/components/StepPagination.tsx";
@@ -10,30 +12,38 @@ import StepListToggle from "~/components/StepListToggle.tsx";
 import StepListClear from "~/components/StepListClear.tsx";
 import StepListItem from "~/components/StepListItem.tsx";
 import Markdown from "~/components/Markdown.astro";
-import BookOpen from "lucide-solid/icons/book-open";
-import ListCheck from "lucide-solid/icons/list-check";
-import ChevronRight from "lucide-solid/icons/chevron-right";
 import Shrinkwrap from "~/components/Shrinkwrap.tsx";
+import { journeyStepPath } from "~/lib/journeys";
+
+/**
+ * One page per step of every active journey: `/zivotne-situacie/<slug>` for
+ * the first step and `/zivotne-situacie/<slug>/<n>` for the others.
+ */
+export const getStaticPaths = async () =>
+  (await getCollection("guidesJourneys", ({ data }) => data.active)).flatMap(
+    (journey) =>
+      journey.data.steps.map((_, stepIndex) => ({
+        params: {
+          journey: journeyStepPath(journey.id, stepIndex).replace(
+            "/zivotne-situacie/",
+            "",
+          ),
+        },
+        props: {
+          journeySlug: journey.id,
+          stepIndex,
+          journey: journey.data,
+        },
+      })),
+  );
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { journeySlug, stepIndex, journey } = Astro.props;
-const step = journey.steps[stepIndex];
-
-export const getStaticPaths = async () => {
-  return (
-    await getCollection("guidesJourneys", ({ data }) => data.active)
-  ).flatMap((journey) =>
-    journey.data.steps.map((_, index) => ({
-      params: {
-        journey: path.join(journey.id, index ? index.toString() : null),
-      },
-      props: {
-        journeySlug: journey.id,
-        stepIndex: index,
-        journey: journey.data,
-      },
-    })),
-  );
-};
+const step = journey.steps[stepIndex]!;
+const isJourney = journey.type === "journey";
+const previousStep = stepIndex > 0 ? journey.steps[stepIndex - 1] : undefined;
+const nextStep = journey.steps[stepIndex + 1];
 
 const category = (
   await getCollection(
@@ -41,16 +51,15 @@ const category = (
     ({ data }) => data.uuid === journey.category,
   )
 )[0];
+if (!category) {
+  throw new Error(
+    `Journey "${journeySlug}" references unknown category ${journey.category}`,
+  );
+}
 
 const breadcrumbItems = [
-  {
-    name: "Návody",
-    href: "/navody",
-  },
-  {
-    name: category.data.title,
-    href: `/navody/${category.id}`,
-  },
+  { name: "Návody", href: "/navody" },
+  { name: category.data.title, href: `/navody/${category.id}` },
 ];
 ---
 
@@ -58,32 +67,28 @@ const breadcrumbItems = [
   <div class="w-full max-w-6xl p-4 md:p-8">
     <nav aria-label="Breadcrumb" class="mb-2">
       <ol class="flex flex-wrap gap-x-2 gap-y-1">
-        {
-          breadcrumbItems.map(({ name, href }) => (
-            <li>
-              <Shrinkwrap client:load class="items-center gap-x-2">
-                <a href={href} class="text-vibrant-blue hover:underline">
-                  {name}
-                </a>
-                <ChevronRight
-                  class="h-5 w-5 flex-none"
-                  aria-hidden="true"
-                  slot="after"
-                />
-              </Shrinkwrap>
-            </li>
-          ))
-        }
+        {breadcrumbItems.map(({ name, href }) => (
+          <li>
+            <Shrinkwrap client:load class="items-center gap-x-2">
+              <a href={href} class="text-vibrant-blue hover:underline">
+                {name}
+              </a>
+              <ChevronRight
+                class="h-5 w-5 flex-none"
+                aria-hidden="true"
+                slot="after"
+              />
+            </Shrinkwrap>
+          </li>
+        ))}
       </ol>
     </nav>
     <h1 class="mb-6 flex items-center gap-x-2 text-xl md:mb-8 md:text-2xl">
-      {
-        journey.type === "journey" ? (
-          <ListCheck class="flex-none" />
-        ) : (
-          <BookOpen class="flex-none" />
-        )
-      }
+      {isJourney ? (
+        <ListCheck class="flex-none" />
+      ) : (
+        <BookOpen class="flex-none" />
+      )}
       <span>{journey.title}</span>
     </h1>
     <div class="flex md:gap-x-8">
@@ -94,27 +99,24 @@ const breadcrumbItems = [
           </h2>
           <Markdown content={step.body} />
         </article>
-        {
-          journey.type === "journey" && (
-            <StepUI
-              client:only
-              journeyUuid={journey.uuid}
-              stepUuid={step.uuid}
-              stepTasks={step.tasks}
-            />
-          )
-        }
+        {isJourney && (
+          <StepUI
+            client:only="solid-js"
+            journeyUuid={journey.uuid}
+            stepUuid={step.uuid}
+            stepTasks={step.tasks}
+            hasNextStep={nextStep !== undefined}
+          />
+        )}
         <StepPagination
-          client:only
+          client:only="solid-js"
           journeySlug={journeySlug}
           journeyUuid={journey.uuid}
           stepUuid={step.uuid}
-          previousStepIndex={stepIndex ? stepIndex - 1 : null}
-          previousStepTitle={journey.steps[stepIndex - 1]?.title}
-          nextStepIndex={stepIndex < journey.steps.length - 1
-            ? stepIndex + 1
-            : null}
-          nextStepTitle={journey.steps[stepIndex + 1]?.title}
+          previousStepIndex={previousStep ? stepIndex - 1 : null}
+          previousStepTitle={previousStep?.title}
+          nextStepIndex={nextStep ? stepIndex + 1 : null}
+          nextStepTitle={nextStep?.title}
           type={journey.type}
         />
       </div>
@@ -133,38 +135,36 @@ const breadcrumbItems = [
             md:w-xs md:scale-none md:opacity-100 md:shadow-none overflow-y-auto`}
         >
           <h2 class="mb-4 text-lg md:mb-6">
-            {journey.type === "journey" ? "Zoznam krokov" : "Obsah"}
+            {isJourney ? "Zoznam krokov" : "Obsah"}
           </h2>
           <ol
             start="0"
             class={`mb-6 flex list-decimal list-none flex-col gap-y-6 md:mb-8
               md:gap-y-8`}
           >
-            {
-              journey.steps.map((step, index) => (
-                <li class="flex items-center gap-x-3">
-                  {journey.type === "journey" && (
-                    <StepStatus
-                      client:only
-                      journeyUuid={journey.uuid}
-                      stepUuid={step.uuid}
-                      stepTasks={step.tasks}
-                      class="w-6 flex-none"
-                    />
-                  )}
-                  <StepListItem
-                    client:load
-                    journeySlug={journeySlug}
-                    pathname={Astro.url.pathname}
-                    stepIndex={index}
-                    title={step.title}
-                    numbering={journey.type === "journey"}
+            {journey.steps.map((listStep, listStepIndex) => (
+              <li class="flex items-center gap-x-3">
+                {isJourney && (
+                  <StepStatus
+                    client:only="solid-js"
+                    journeyUuid={journey.uuid}
+                    stepUuid={listStep.uuid}
+                    stepTasks={listStep.tasks}
+                    class="w-6 flex-none"
                   />
-                </li>
-              ))
-            }
+                )}
+                <StepListItem
+                  client:load
+                  journeySlug={journeySlug}
+                  pathname={Astro.url.pathname}
+                  stepIndex={listStepIndex}
+                  title={listStep.title}
+                  numbering={isJourney}
+                />
+              </li>
+            ))}
           </ol>
-          <StepListClear journeyUuid={journey.uuid} client:only />
+          <StepListClear journeyUuid={journey.uuid} client:only="solid-js" />
         </nav>
       </aside>
     </div>

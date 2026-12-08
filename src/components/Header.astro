@@ -1,10 +1,20 @@
 ---
 import Logo from "~/components/Logo.astro";
 import Nav from "~/components/Nav.tsx";
-import { navItemsPrimary } from "~/lib/navigation.ts";
-import { getEntry } from "astro:content";
+import { getSingleton } from "~/lib/content";
+import { navItemsPrimary } from "~/lib/navigation";
 
-const global = await getEntry("global", "global");
+interface Props {
+  /**
+   * Rendered as a partial for the PHP app: the current pathname is unknown at
+   * build time and the inline search box cannot be opened there.
+   */
+  partial?: boolean;
+}
+
+const { partial = false } = Astro.props;
+
+const global = await getSingleton("global");
 ---
 
 <header
@@ -16,9 +26,9 @@ const global = await getEntry("global", "global");
   <Nav
     client:load
     navItems={navItemsPrimary}
-    pathname={Astro.props.partial ? null : Astro.url.pathname}
+    pathname={partial ? null : Astro.url.pathname}
     searchPlaceholder={global.data.searchPlaceholder}
-    searchRedirectOnly={!!Astro.props.partial}
+    searchRedirectOnly={partial}
   >
     <Logo />
   </Nav>

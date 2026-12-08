@@ -1,17 +1,25 @@
 import type { Component } from "solid-js";
+import { For, Show } from "solid-js";
+import { isMatch, type Highlight, type JourneyHit } from "~/lib/search";
 
-const ResultJourney: Component = (props) => {
-  const hitDescription = props.item._highlightResult.descriptionHtml?.find(
-    (item) => item.matchLevel !== "none",
-  );
-  const hitStepTitle = props.item._highlightResult.steps.find(
-    (item) => item.title.matchLevel !== "none",
-  )?.title;
-  let hitStepBody;
-  for (const step of props.item._highlightResult.steps) {
-    hitStepBody = step.bodyHtml.find((item) => item.matchLevel !== "none");
-    if (hitStepBody) break;
-  }
+interface ResultJourneyProps {
+  item: JourneyHit;
+}
+
+const ResultJourney: Component<ResultJourneyProps> = (props) => {
+  const highlight = () => props.item._highlightResult;
+
+  const titleMatched = () => isMatch(highlight()?.title);
+  const hitDescription = () => highlight()?.descriptionHtml?.find(isMatch);
+  const hitStepTitle = () =>
+    highlight()?.steps?.find((step) => isMatch(step.title))?.title;
+  const hitStepBody = (): Highlight | undefined => {
+    for (const step of highlight()?.steps ?? []) {
+      const hit = step.bodyHtml.find(isMatch);
+      if (hit) return hit;
+    }
+    return undefined;
+  };
 
   return (
     <a
@@ -20,33 +28,35 @@ const ResultJourney: Component = (props) => {
     >
       <h2
         class="mb-4 text-2xl"
-        innerHTML={props.item._highlightResult.title.value}
+        innerHTML={highlight()?.title?.value ?? props.item.title}
       />
       <div class="mb-8">
-        <For each={props.item._highlightResult.descriptionHtml}>
+        <For each={highlight()?.descriptionHtml}>
           {(paragraph) => <div innerHTML={paragraph.value} />}
         </For>
       </div>
-      <Show
-        when={
-          hitStepTitle &&
-          !(props.item._highlightResult.title.matchLevel !== "none") &&
-          !hitDescription
-        }
-      >
-        <div class="text-lg" innerHTML={hitStepTitle.value} />
-        <span class="text-red-orange">[názov kroku]</span>
+      <Show when={!titleMatched() && !hitDescription() && hitStepTitle()}>
+        {(stepTitle) => (
+          <>
+            <div class="text-lg" innerHTML={stepTitle().value} />
+            <span class="text-red-orange">[názov kroku]</span>
+          </>
+        )}
       </Show>
       <Show
         when={
-          hitStepBody &&
-          !(props.item._highlightResult.title.matchLevel !== "none") &&
-          !hitDescription &&
-          !hitStepTitle
+          !titleMatched() &&
+          !hitDescription() &&
+          !hitStepTitle() &&
+          hitStepBody()
         }
       >
-        <div innerHTML={hitStepBody.value} />
-        <span class="text-red-orange">[útržok z textu kroku]</span>
+        {(stepBody) => (
+          <>
+            <div innerHTML={stepBody().value} />
+            <span class="text-red-orange">[útržok z textu kroku]</span>
+          </>
+        )}
       </Show>
       <div class="flex pt-4">
         <p class="text-shuttle-white bg-vibrant-blue rounded-full px-2 text-sm">

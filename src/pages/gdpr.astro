@@ -1,11 +1,11 @@
 ---
-import { getEntry } from "astro:content";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Scrollable from "~/components/Scrollable.tsx";
 import Markdown from "~/components/Markdown.astro";
 import Section from "~/components/Section.astro";
+import { getSingleton } from "~/lib/content";
 
-const gdpr = await getEntry("gdpr", "gdpr");
+const gdpr = await getSingleton("gdpr");
 ---
 
 <BaseLayout strictHeight>

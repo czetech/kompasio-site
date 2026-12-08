@@ -1,8 +1,8 @@
 ---
-import { getEntry } from "astro:content";
 import ContentImage from "~/components/ContentImage.astro";
+import { getSingleton } from "~/lib/content";
 
-const landing = await getEntry("landing", "landing");
+const landing = await getSingleton("landing");
 ---
 
 <div class="mx-auto flex w-full max-w-212 flex-col gap-y-4 lg:relative">

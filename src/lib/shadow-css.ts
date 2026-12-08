@@ -41,17 +41,14 @@ export const fontCss = fontFaceRules.join("\n");
 export const shadowCss = remToPx(
   globalCss
     .replaceAll(":root", ":root,:host")
-    .replace(
-      /@property\s+(--[\w-]+)\s*\{([^}]*)\}/g,
-      (match, name, body) => {
-        propertyRules.push(match);
-        const initialValue = body
-          .match(/initial-value:\s*([^;\n}]+)/)?.[1]
-          ?.trim();
-        if (initialValue) vars.push(`${name}:${initialValue}`);
-        return "";
-      },
-    ) +
+    .replace(/@property\s+(--[\w-]+)\s*\{([^}]*)\}/g, (match, name, body) => {
+      propertyRules.push(match);
+      const initialValue = body
+        .match(/initial-value:\s*([^;\n}]+)/)?.[1]
+        ?.trim();
+      if (initialValue) vars.push(`${name}:${initialValue}`);
+      return "";
+    }) +
     (vars.length > 0 ? `\n*,::before,::after{${vars.join(";")}}` : "") +
     "\n:host{background-color:var(--color-shuttle-white);font-size:16px;text-align:initial;}",
 );

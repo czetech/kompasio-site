@@ -1,15 +1,20 @@
 import type { Component } from "solid-js";
-import { createSignal, onMount, onCleanup } from "solid-js";
-import path from "pathe";
+import { Show, createSignal, onMount } from "solid-js";
+import { makeEventListener } from "@solid-primitives/event-listener";
+import { journeyStepPath } from "~/lib/journeys";
 
-const StepListItem: Component = (props) => {
-  const stepPath = () =>
-    // TODO: merge with journeyStep (astro) function
-    path.join(
-      "/zivotne-situacie",
-      props.journeySlug,
-      props.stepIndex ? props.stepIndex.toString() : null,
-    );
+interface StepListItemProps {
+  journeySlug: string;
+  /** Pathname at build time, used until the client takes over. */
+  pathname: string;
+  stepIndex: number;
+  title: string;
+  /** Prefix the title with the step number (journeys, not knowledge pages). */
+  numbering: boolean;
+}
+
+const StepListItem: Component<StepListItemProps> = (props) => {
+  const stepPath = () => journeyStepPath(props.journeySlug, props.stepIndex);
 
   const [isActive, setIsActive] = createSignal(props.pathname === stepPath());
 
@@ -18,11 +23,7 @@ const StepListItem: Component = (props) => {
   };
 
   onMount(() => {
-    document.addEventListener("astro:after-swap", handleAfterSwap);
-
-    onCleanup(() => {
-      document.removeEventListener("astro:after-swap", handleAfterSwap);
-    });
+    makeEventListener(document, "astro:after-swap", handleAfterSwap);
   });
 
   return (

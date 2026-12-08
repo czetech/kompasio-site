@@ -1,13 +1,22 @@
 ---
 import CircleArrow from "~/components/CircleArrow.tsx";
 
+type CardColor = "blue" | "orange" | "white";
+
+interface Props {
+  title: string;
+  href?: string;
+  color?: CardColor;
+  class?: string;
+}
+
 const { title, href, color = "white", class: className } = Astro.props;
 
-const external = /^https?:\/\//.test(href);
+const external = href !== undefined && /^https?:\/\//.test(href);
 
 const Link = href ? "a" : "div";
 
-const colorMap = {
+const colorMap: Record<CardColor, string[]> = {
   blue: ["bg-vibrant-blue", "text-shuttle-white"],
   orange: ["bg-red-orange", "text-shuttle-white"],
   white: ["text-vibrant-blue", "border-2"],
@@ -16,7 +25,7 @@ const colorMap = {
 
 <Link
   href={href}
-  target={external ? "_blank" : null}
+  target={external ? "_blank" : undefined}
   class="rounded-2xl p-6"
   class:list={[colorMap[color], { block: Link === "a" }, className]}
 >

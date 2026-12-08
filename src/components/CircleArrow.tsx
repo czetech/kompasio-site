@@ -1,16 +1,16 @@
 import type { Component } from "solid-js";
-import { mergeProps } from "solid-js";
 import ArrowUp from "lucide-solid/icons/arrow-up";
 import Circle from "./Circle.tsx";
 
-const CircleArrow: Component = (props) => {
-  const merged = mergeProps({ direction: 0 }, props);
+interface CircleArrowProps {
+  /** Clockwise rotation of the arrow in degrees; 0 points up. */
+  direction?: number;
+}
 
-  return (
-    <Circle>
-      <ArrowUp style={{ transform: `rotate(${merged.direction}deg)` }} />
-    </Circle>
-  );
-};
+const CircleArrow: Component<CircleArrowProps> = (props) => (
+  <Circle>
+    <ArrowUp style={{ transform: `rotate(${props.direction ?? 0}deg)` }} />
+  </Circle>
+);
 
 export default CircleArrow;

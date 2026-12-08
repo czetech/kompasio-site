@@ -1,17 +1,30 @@
-import { createSignal, onMount, onCleanup, createMemo } from "solid-js";
+import type { ParentComponent } from "solid-js";
+import { createMemo, createSignal, onMount } from "solid-js";
 import { createPresence } from "@solid-primitives/presence";
 import { createStore, produce } from "solid-js/store";
 import { makeEventListener } from "@solid-primitives/event-listener";
 import { makeResizeObserver } from "@solid-primitives/resize-observer";
 
-export default function Scrollable(props) {
-  let componentRef;
-  let scrollableRef;
-  let contentRef;
-  let trackRef;
-  let thumbRef;
+interface ScrollableProps {
+  class?: string;
+  /** Horizontal room reserved for the custom track, in Tailwind spacing units. */
+  paddingTrack?: number;
+}
 
-  const borderWidth = 2;
+const BORDER_WIDTH = 2;
+const MIN_THUMB_SIZE = 32;
+
+/**
+ * Vertically scrollable area with a custom scrollbar drawn in the component's
+ * padding. The native scrollbar is hidden; the thumb is draggable and the track
+ * is clickable.
+ */
+const Scrollable: ParentComponent<ScrollableProps> = (props) => {
+  let componentRef!: HTMLDivElement;
+  let scrollableRef!: HTMLDivElement;
+  let contentRef!: HTMLDivElement;
+  let trackRef!: HTMLDivElement;
+  let thumbRef!: HTMLDivElement;
 
   const [scrollable, setScrollable] = createStore({
     clientHeight: 0,
@@ -25,19 +38,23 @@ export default function Scrollable(props) {
   });
   const [scroll, setScroll] = createSignal(0);
 
-  const trackSize = createMemo(() => {
-    return scrollable.clientHeight - padding.top - padding.bottom;
-  });
+  const trackSize = createMemo(
+    () => scrollable.clientHeight - padding.top - padding.bottom,
+  );
 
   const thumbSize = createMemo(() => {
     const viewableRatio = scrollable.clientHeight / scrollable.scrollHeight;
-    return Math.max(32, viewableRatio * scrollable.clientHeight);
+    return Math.max(MIN_THUMB_SIZE, viewableRatio * scrollable.clientHeight);
   });
 
+  const thumbTravelDistance = () =>
+    trackSize() - thumbSize() - BORDER_WIDTH * 2;
+
+  const maxScrollTop = () => scrollable.scrollHeight - scrollable.clientHeight;
+
   const thumbPosition = createMemo(() => {
-    const scrollPercentage =
-      scroll() / (scrollable.scrollHeight - scrollable.clientHeight);
-    return scrollPercentage * (trackSize() - thumbSize() - borderWidth * 2);
+    const scrollPercentage = scroll() / maxScrollTop();
+    return scrollPercentage * thumbTravelDistance();
   });
 
   const { isVisible } = createPresence(thumbPosition, {
@@ -64,49 +81,46 @@ export default function Scrollable(props) {
     )`,
   );
 
-  const handlePointerdown = (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+  const handlePointerdown = (event: PointerEvent) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
 
-    const clientX = e.clientX;
-    const clientY = e.clientY;
+    const { clientX, clientY } = event;
     const trackRect = trackRef.getBoundingClientRect();
     if (
       clientY < trackRect.top ||
       clientX > trackRect.right ||
       clientY > trackRect.bottom ||
       clientX < trackRect.left
-    )
+    ) {
       return;
+    }
 
-    e.preventDefault();
+    event.preventDefault();
 
-    let startScroll;
+    let startScroll: number;
     const thumbRect = thumbRef.getBoundingClientRect();
     if (clientY < thumbRect.top || clientY > thumbRect.bottom) {
-      const clickYOnTrack = e.clientY - trackRect.top;
-      const thumbTravelDistance = trackSize() - thumbSize() - borderWidth * 2;
-      if (thumbTravelDistance <= 0) return;
+      // Click on the track outside the thumb: jump there, then allow dragging.
+      if (thumbTravelDistance() <= 0) return;
+      const clickYOnTrack = clientY - trackRect.top;
       const targetThumbY = clickYOnTrack - thumbSize() / 2;
-      const scrollPercentage = targetThumbY / thumbTravelDistance;
-      const maxScrollTop = scrollable.scrollHeight - scrollable.clientHeight;
+      const scrollPercentage = targetThumbY / thumbTravelDistance();
       startScroll = Math.max(
         0,
-        Math.min(scrollPercentage * maxScrollTop, maxScrollTop),
+        Math.min(scrollPercentage * maxScrollTop(), maxScrollTop()),
       );
       scrollableRef.scrollTop = startScroll;
     } else {
       startScroll = scroll();
     }
 
-    const handleTouchmove = (moveEvent) => {
+    const handleTouchmove = (moveEvent: TouchEvent) => {
       moveEvent.preventDefault();
     };
 
-    const handlePointermove = (moveEvent) => {
+    const handlePointermove = (moveEvent: PointerEvent) => {
       const deltaY = moveEvent.clientY - clientY;
-      const scrollRatio =
-        (scrollable.scrollHeight - scrollable.clientHeight) /
-        (trackSize() - thumbSize());
+      const scrollRatio = maxScrollTop() / (trackSize() - thumbSize());
       scrollableRef.scrollTop = startScroll + deltaY * scrollRatio;
     };
 
@@ -132,22 +146,11 @@ export default function Scrollable(props) {
       document,
       "pointerup",
       handlePointerup,
-      {
-        passive: true,
-      },
+      { passive: true },
     );
   };
 
-  const handleResizeObserver = () => {
-    setScrollable(
-      produce((scrollable) => {
-        scrollable.clientHeight = scrollableRef.clientHeight;
-        scrollable.scrollHeight = scrollableRef.scrollHeight;
-      }),
-    );
-  };
-
-  const handleContentResizeObserver = () => {
+  const measureScrollable = () => {
     setScrollable(
       produce((scrollable) => {
         scrollable.clientHeight = scrollableRef.clientHeight;
@@ -161,19 +164,17 @@ export default function Scrollable(props) {
   };
 
   onMount(() => {
-    setPadding(
-      produce((padding) => {
-        const componentStyle = window.getComputedStyle(componentRef);
-        padding.top = parseFloat(componentStyle.paddingTop);
-        padding.right = parseFloat(componentStyle.paddingRight);
-        padding.bottom = parseFloat(componentStyle.paddingBottom);
-        padding.left = parseFloat(componentStyle.paddingLeft);
-      }),
-    );
+    const componentStyle = window.getComputedStyle(componentRef);
+    setPadding({
+      top: parseFloat(componentStyle.paddingTop),
+      right: parseFloat(componentStyle.paddingRight),
+      bottom: parseFloat(componentStyle.paddingBottom),
+      left: parseFloat(componentStyle.paddingLeft),
+    });
 
     makeEventListener(componentRef, "pointerdown", handlePointerdown);
-    makeResizeObserver(handleResizeObserver).observe(scrollableRef);
-    makeResizeObserver(handleContentResizeObserver).observe(contentRef);
+    makeResizeObserver(measureScrollable).observe(scrollableRef);
+    makeResizeObserver(measureScrollable).observe(contentRef);
     makeEventListener(scrollableRef, "scroll", handleScroll, { passive: true });
   });
 
@@ -181,11 +182,11 @@ export default function Scrollable(props) {
     <div
       ref={componentRef}
       class="relative h-full"
-      classList={{ [props.class]: props.class }}
+      classList={{ [props.class ?? ""]: !!props.class }}
       style={{
         "--padding-right": paddingRightStyle(),
         "--track-opacity": trackOpacityStyle(),
-        "--padding-track": props.paddingTrack ?? 20,
+        "--padding-track": String(props.paddingTrack ?? 20),
       }}
     >
       <div
@@ -211,7 +212,7 @@ export default function Scrollable(props) {
           md:opacity-100`}
         style={{
           top: paddingTopStyle(),
-          "border-width": `${borderWidth}px`,
+          "border-width": `${BORDER_WIDTH}px`,
           height: trackSizeStyle(),
         }}
       >
@@ -226,4 +227,6 @@ export default function Scrollable(props) {
       </div>
     </div>
   );
-}
+};
+
+export default Scrollable;

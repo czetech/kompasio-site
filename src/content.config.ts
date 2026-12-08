@@ -1,90 +1,63 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
-import path from "pathe";
 
-const yamlExt = "yaml";
-const yamlGlob = ["*", yamlExt].join(".");
-const collectionsBase = "content";
+import {
+  contactSchema,
+  donateSchema,
+  footerSchema,
+  globalSchema,
+  guideCategorySchema,
+  guideJourneySchema,
+  guidesSchema,
+  landingSchema,
+  legalPageSchema,
+} from "~/content/schemas";
 
-const global = defineCollection({
-  loader: glob({
-    pattern: ["global", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
+// Singletons are one file each (`content/<name>.yaml`, entry id = name);
+// guides categories and journeys are one file per entry, the file name is the
+// URL slug. Field shapes live in `src/content/schemas.ts` and `.pages.yml`.
 
-const landing = defineCollection({
-  loader: glob({
-    pattern: ["landing", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const guides = defineCollection({
-  loader: glob({
-    pattern: ["guides", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const guidesCategories = defineCollection({
-  loader: glob({
-    pattern: yamlGlob,
-    base: path.join(collectionsBase, "guides_categories"),
-  }),
-});
-
-const guidesJourneys = defineCollection({
-  loader: glob({
-    pattern: yamlGlob,
-    base: path.join(collectionsBase, "guides_journeys"),
-  }),
-});
-
-const contact = defineCollection({
-  loader: glob({
-    pattern: ["contact", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const donate = defineCollection({
-  loader: glob({
-    pattern: ["donate", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const vop = defineCollection({
-  loader: glob({
-    pattern: ["vop", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const gdpr = defineCollection({
-  loader: glob({
-    pattern: ["gdpr", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
-
-const footer = defineCollection({
-  loader: glob({
-    pattern: ["footer", yamlExt].join("."),
-    base: collectionsBase,
-  }),
-});
+const base = "content";
 
 export const collections = {
-  global,
-  landing,
-  guides,
-  guidesCategories,
-  guidesJourneys,
-  contact,
-  donate,
-  vop,
-  gdpr,
-  footer,
+  global: defineCollection({
+    loader: glob({ pattern: "global.yaml", base }),
+    schema: globalSchema,
+  }),
+  landing: defineCollection({
+    loader: glob({ pattern: "landing.yaml", base }),
+    schema: landingSchema,
+  }),
+  guides: defineCollection({
+    loader: glob({ pattern: "guides.yaml", base }),
+    schema: guidesSchema,
+  }),
+  guidesCategories: defineCollection({
+    loader: glob({ pattern: "*.yaml", base: `${base}/guides_categories` }),
+    schema: guideCategorySchema,
+  }),
+  guidesJourneys: defineCollection({
+    loader: glob({ pattern: "*.yaml", base: `${base}/guides_journeys` }),
+    schema: guideJourneySchema,
+  }),
+  contact: defineCollection({
+    loader: glob({ pattern: "contact.yaml", base }),
+    schema: contactSchema,
+  }),
+  donate: defineCollection({
+    loader: glob({ pattern: "donate.yaml", base }),
+    schema: donateSchema,
+  }),
+  vop: defineCollection({
+    loader: glob({ pattern: "vop.yaml", base }),
+    schema: legalPageSchema,
+  }),
+  gdpr: defineCollection({
+    loader: glob({ pattern: "gdpr.yaml", base }),
+    schema: legalPageSchema,
+  }),
+  footer: defineCollection({
+    loader: glob({ pattern: "footer.yaml", base }),
+    schema: footerSchema,
+  }),
 };

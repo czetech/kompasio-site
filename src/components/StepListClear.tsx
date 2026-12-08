@@ -1,11 +1,15 @@
 import type { Component } from "solid-js";
-import { journeyStore } from "~/stores/journey";
-import InlineButton from "./InlineButton";
 import { createPresence } from "@solid-primitives/presence";
+import { journeyStore } from "~/stores/journey";
+import InlineButton from "./InlineButton.tsx";
 
-const StepListClear: Component = (props) => {
+interface StepListClearProps {
+  journeyUuid: string;
+}
+
+const StepListClear: Component<StepListClearProps> = (props) => {
   const { isVisible, isMounted } = createPresence(
-    () => journeyStore.state.journeys?.[props.journeyUuid],
+    () => journeyStore.state.journeys?.[props.journeyUuid] !== undefined,
     { transitionDuration: 250 },
   );
 
@@ -21,7 +25,7 @@ const StepListClear: Component = (props) => {
     >
       <span>Ak chcete vymazať priebeh, môžete </span>
       <InlineButton onClick={handleClick}>
-        označiť všteko ako nevybavené
+        označiť všetko ako nevybavené
       </InlineButton>
       <span>.</span>
     </p>

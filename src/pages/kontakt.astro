@@ -1,13 +1,13 @@
 ---
-import { getEntry } from "astro:content";
-import BaseLayout from "~/layouts/BaseLayout.astro";
 import Mail from "lucide-solid/icons/mail";
+import BaseLayout from "~/layouts/BaseLayout.astro";
 import Card from "~/components/Card.astro";
 import Button from "~/components/Button.tsx";
 import Markdown from "~/components/Markdown.astro";
 import Section from "~/components/Section.astro";
+import { getSingleton } from "~/lib/content";
 
-const contact = await getEntry("contact", "contact");
+const contact = await getSingleton("contact");
 ---
 
 <BaseLayout>
