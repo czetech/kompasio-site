@@ -447,8 +447,8 @@ content:
         description: GitHub page URL. If it is empty, the icon will not be displayed.
         type: text
       - name: earthUrl
-        label: Modrá Hliadka URL
-        description: Modrá Hliadka page URL. If it is empty, the icon will not be displayed.
+        label: Modrá hliadka URL
+        description: Modrá hliadka page URL. If it is empty, the icon will not be displayed.
         type: text
       - name: fundingHeadline
         label: Funding headline
