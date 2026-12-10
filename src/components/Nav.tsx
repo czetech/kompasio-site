@@ -59,8 +59,13 @@ const Nav: ParentComponent<NavProps> = (props) => {
 
   const handleAstroAfterSwap = () => {
     setIsTransitioning(false);
+    // Typing in the search box navigates to the search page on every
+    // keystroke. Reading the query back from the URL after such a navigation
+    // would overwrite whatever was typed while it ran, so the search state is
+    // only initialised when a different page was swapped in.
+    const isNewPage = window.location.pathname !== pathname();
     setPathname(window.location.pathname);
-    initSearch();
+    if (isNewPage) initSearch();
   };
 
   const handleKeydown = (event: KeyboardEvent) => {
