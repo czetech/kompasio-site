@@ -39,38 +39,66 @@ jobs:
           node-version-file: .nvmrc
       - name: NPM Install
         run: npm ci
+      # The type and id come from whoever starts the run (a manual run or the
+      # PHP admin's repository_dispatch). They reach the scripts only through
+      # env, never as `${{ }}` inside script text, and are checked against
+      # what real callers send before anything uses or prints them.
       - name: Resolve Inputs
         id: inputs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TYPE: ${{ inputs.type }}
+          DISPATCH_ID: ${{ inputs.id }}
+          PAYLOAD_TYPE: ${{ github.event.client_payload.type }}
+          PAYLOAD_ID: ${{ github.event.client_payload.id }}
         run: |
-          case "${{ github.event_name }}" in
+          case "$EVENT_NAME" in
             workflow_dispatch)
-              TYPE="${{ inputs.type }}"
-              ID="${{ inputs.id }}"
+              TYPE="$DISPATCH_TYPE"
+              ID="$DISPATCH_ID"
               ;;
             repository_dispatch)
-              TYPE="${{ github.event.client_payload.type }}"
-              ID="${{ github.event.client_payload.id }}"
+              TYPE="$PAYLOAD_TYPE"
+              ID="$PAYLOAD_ID"
               ;;
             *)
               TYPE=""
               ID=""
               ;;
           esac
-          ARGS=""
-          if [ -n "$TYPE" ]; then
-            ARGS="--type $TYPE"
-            if [ -n "$ID" ]; then
-              ARGS="$ARGS --id $ID"
+          case "$TYPE" in
+            "") ;;
+            places | places_categories) ID_PATTERN='^[0-9]{1,10}$' ;;
+            guides_categories | guides_journeys)
+              ID_PATTERN='^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+              ;;
+            *)
+              echo "::error::Invalid type"
+              exit 1
+              ;;
+          esac
+          if [ -n "$ID" ]; then
+            if [ -z "$TYPE" ]; then
+              echo "::error::id provided without type"
+              exit 1
             fi
-          elif [ -n "$ID" ]; then
-            echo "Error: id provided without type" >&2
-            exit 1
+            if [[ ! "$ID" =~ $ID_PATTERN ]]; then
+              echo "::error::Invalid id for type $TYPE"
+              exit 1
+            fi
           fi
-          echo "args=$ARGS" >> $GITHUB_OUTPUT
-          echo "Running with: $ARGS"
+          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "Running with type '$TYPE', id '$ID'"
       - name: Run Algolia Index
-        run: npx tsx src/scripts/algolia-index.ts ${{ steps.inputs.outputs.args }}
+        run: |
+          ARGS=()
+          if [ -n "$TYPE" ]; then ARGS+=(--type "$TYPE"); fi
+          if [ -n "$ID" ]; then ARGS+=(--id "$ID"); fi
+          npx tsx src/scripts/algolia-index.ts "${ARGS[@]}"
         env:
+          TYPE: ${{ steps.inputs.outputs.type }}
+          ID: ${{ steps.inputs.outputs.id }}
           ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
           ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
