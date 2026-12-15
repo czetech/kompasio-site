@@ -124,6 +124,13 @@ const createSessionStore = () => {
 
 export const sessionStore = createRoot(createSessionStore);
 
+/**
+ * Public reads may come from the browser's cache for a minute. Admins, who
+ * change events, always get them fresh, so they see their own edits at once.
+ */
+export const freshForEditors = (): Pick<RequestInit, "cache"> =>
+  sessionStore.marker()?.role === "admin" ? { cache: "no-cache" } : {};
+
 /** Pages that make no sense signed out; signing out there leads home. */
 export const needsAccount = (pathname: string) =>
   /^\/ucet(?:\/|$)/.test(pathname) && pathname !== "/ucet/potvrdenie";

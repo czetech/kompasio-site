@@ -17,12 +17,68 @@ export const globalSchema = z.object({
   metaKeywords: z.array(z.string()).optional(),
   navItemPlaces: z.string(),
   navItemGuides: z.string(),
+  navItemEvents: z.string(),
   navItemContact: z.string(),
   navItemDonate: z.string(),
   navItemTerms: z.string(),
   navItemGdpr: z.string(),
   searchPlaceholder: z.string(),
 });
+
+/** `namespace:value`, as kompasio-core accepts tag keys. */
+export const tagKeySchema = z.string().regex(/^[a-z0-9-]+:[a-z0-9+.-]+$/);
+
+/**
+ * The shared vocabulary (plan P9), sent to kompasio-core by CI: event types,
+ * regions and age groups. Keys are referenced by data in the core, so only
+ * labels should change.
+ */
+export const tagsSchema = z.object({
+  namespaces: z
+    .array(
+      z.object({
+        key: z.string().regex(/^[a-z0-9-]+$/),
+        label: z.string(),
+        tags: z.array(z.object({ key: tagKeySchema, label: z.string() })),
+      }),
+    )
+    .superRefine((namespaces, ctx) => {
+      for (const [i, namespace] of namespaces.entries()) {
+        for (const [j, tag] of namespace.tags.entries()) {
+          if (!tag.key.startsWith(`${namespace.key}:`)) {
+            ctx.addIssue({
+              code: "custom",
+              path: [i, "tags", j, "key"],
+              message: `${tag.key} does not start with ${namespace.key}:`,
+            });
+          }
+        }
+      }
+    }),
+});
+
+/**
+ * Questions of the questionnaire (plan P19, October design §4.2). Each answer
+ * stands for tags; the calendar uses those of `region` and `age`.
+ */
+export const onboardingSchema = z.object({
+  questions: z.array(
+    z.object({
+      key: z.string().regex(/^[a-z0-9-]+$/),
+      title: z.string(),
+      hint: z.string().optional(),
+      type: z.enum(["single", "multi"]),
+      options: z
+        .array(
+          z.object({ label: z.string(), tags: z.array(tagKeySchema).min(1) }),
+        )
+        .min(1),
+    }),
+  ),
+});
+
+export type Tags = z.infer<typeof tagsSchema>;
+export type Onboarding = z.infer<typeof onboardingSchema>;
 
 export const cardColorSchema = z.enum(["blue", "orange", "white"]);
 
@@ -162,6 +218,10 @@ export const cookieConsentSchema = z.object({
   settingsBlocksNecessaryCookie6Col2: z.string(),
   settingsBlocksNecessaryCookie6Col3: z.string(),
   settingsBlocksNecessaryCookie6Col4: z.string(),
+  settingsBlocksNecessaryCookie7Col1: z.string(),
+  settingsBlocksNecessaryCookie7Col2: z.string(),
+  settingsBlocksNecessaryCookie7Col3: z.string(),
+  settingsBlocksNecessaryCookie7Col4: z.string(),
   settingsBlocksAnalyticsTitle: z.string(),
   settingsBlocksAnalyticsDescription: z.string(),
   settingsBlocksAnalyticsCookie1Col1: z.string(),

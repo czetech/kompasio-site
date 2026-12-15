@@ -115,6 +115,13 @@ const AccountMenu: Component = () => {
                 </a>
                 <Show when={marker().role === "admin"}>
                   <a
+                    href="/kalendar/pridat"
+                    class={`hover:bg-shuttle-white-dark block rounded-xl px-3
+                    py-2`}
+                  >
+                    Pridať podujatie
+                  </a>
+                  <a
                     href={`${apiOrigin()}/admin`}
                     class={`hover:bg-shuttle-white-dark block rounded-xl px-3
                     py-2`}

@@ -1,0 +1,20 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import EventDetail from "~/components/calendar/EventDetail.tsx";
+import { loadCalendarContent } from "~/lib/calendar-content";
+
+const content = await loadCalendarContent();
+---
+
+<BaseLayout title="Podujatie">
+  <EventDetail
+    client:only="solid-js"
+    types={content.types}
+    contactEmail={content.contactEmail}
+  />
+  <noscript>
+    <p class="px-6 py-8 text-center">
+      Na zobrazenie podujatia potrebujete prehliadač so zapnutým JavaScriptom.
+    </p>
+  </noscript>
+</BaseLayout>

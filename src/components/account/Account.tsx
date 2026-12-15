@@ -14,7 +14,12 @@ import DevicesSection from "./DevicesSection.tsx";
 import EmailSection from "./EmailSection.tsx";
 import LinkedAccountsSection from "./LinkedAccountsSection.tsx";
 import ProfileSection from "./ProfileSection.tsx";
-import { Loading, Notice, PrimaryButton, SecondaryButton } from "./ui.tsx";
+import {
+  Loading,
+  Notice,
+  PrimaryButton,
+  SecondaryButton,
+} from "~/components/ui.tsx";
 
 interface AccountProps {
   contactEmail: string;

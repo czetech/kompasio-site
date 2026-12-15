@@ -7,7 +7,7 @@ import {
   pendingEmailChange,
 } from "~/lib/email-change";
 import { sessionStore } from "~/stores/session";
-import { Loading, Notice } from "./ui.tsx";
+import { Loading, Notice } from "~/components/ui.tsx";
 
 interface AccountConfirmationProps {
   contactEmail: string;

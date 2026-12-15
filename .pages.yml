@@ -65,6 +65,11 @@ content:
         description: Guides text in primary navigation.
         type: text
         required: true
+      - name: navItemEvents
+        label: Nav Item Events
+        description: Events (calendar) text in primary navigation.
+        type: text
+        required: true
       - name: navItemContact
         label: Nav Item Contact
         description: Contact text in primary navigation.
@@ -481,6 +486,104 @@ content:
             required: true
             options:
               media: images
+  - name: tags
+    label: Tags
+    type: file
+    path: content/tags.yaml
+    fields:
+      - name: namespaces
+        label: Namespaces
+        description: >-
+          Event types, regions and age groups. Change labels only: keys are
+          stored with events and answers.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.label}"
+        fields:
+          - name: key
+            label: Key
+            description: Do not change.
+            type: text
+            required: true
+          - name: label
+            label: Label
+            type: text
+            required: true
+          - name: tags
+            label: Tags
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fields.label}"
+            fields:
+              - name: key
+                label: Key
+                description: "namespace:value, e.g. event:camp. Do not change."
+                type: text
+                required: true
+              - name: label
+                label: Label
+                type: text
+                required: true
+  - name: onboarding
+    label: Questionnaire
+    type: file
+    path: content/onboarding.yaml
+    fields:
+      - name: questions
+        label: Questions
+        description: >-
+          Questions of the questionnaire. The calendar's filter uses answers
+          that stand for region and age tags.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.title}"
+        fields:
+          - name: key
+            label: Key
+            description: Do not change.
+            type: text
+            required: true
+          - name: title
+            label: Question
+            type: text
+            required: true
+          - name: hint
+            label: Hint
+            type: text
+          - name: type
+            label: Type
+            type: select
+            required: true
+            options:
+              values:
+                - value: single
+                  label: One answer
+                - value: multi
+                  label: Several answers
+          - name: options
+            label: Answers
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{fields.label}"
+            fields:
+              - name: label
+                label: Label
+                type: text
+                required: true
+              - name: tags
+                label: Tags
+                description: Tag keys from Tags, e.g. region:1.
+                type: text
+                list: true
+                required: true
   - name: cookieconsent
     label: Cookie Consent
     type: file
@@ -694,6 +797,26 @@ content:
       - name: settingsBlocksNecessaryCookie6Col4
         label: Settings necessary block cookie 6 col 4
         description: Settings modal necessary block cookie 6 column 4.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie7Col1
+        label: Settings necessary block cookie 7 col 1
+        description: Settings modal necessary block cookie 7 column 1.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie7Col2
+        label: Settings necessary block cookie 7 col 2
+        description: Settings modal necessary block cookie 7 column 2.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie7Col3
+        label: Settings necessary block cookie 7 col 3
+        description: Settings modal necessary block cookie 7 column 3.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie7Col4
+        label: Settings necessary block cookie 7 col 4
+        description: Settings modal necessary block cookie 7 column 4.
         type: text
         required: true
       - name: settingsBlocksAnalyticsTitle

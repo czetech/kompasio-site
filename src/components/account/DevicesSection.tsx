@@ -4,7 +4,7 @@ import { api, type DeviceSession } from "~/lib/api";
 import { authClient } from "~/lib/auth-client";
 import { errorMessage, NETWORK_ERROR } from "~/lib/auth-messages";
 import { describeDevice, formatDateTime } from "~/lib/device";
-import { Loading, Notice, Panel, SecondaryButton } from "./ui.tsx";
+import { Loading, Notice, Panel, SecondaryButton } from "~/components/ui.tsx";
 
 interface DevicesSectionProps {
   contactEmail: string;

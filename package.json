@@ -15,6 +15,7 @@
     "check": "astro check && prettier --check .",
     "format": "prettier --write .",
     "index": "tsx src/scripts/algolia-index.ts",
+    "sync:tags": "tsx src/scripts/sync-tags.ts",
     "api:types": "npx --yes openapi-typescript@7.13.0 \"${CORE_OPENAPI:-../kompasio-core/openapi/openapi.json}\" -o src/lib/api-types.ts && prettier --write src/lib/api-types.ts",
     "test": "vitest run"
   },

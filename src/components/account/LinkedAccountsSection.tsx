@@ -11,7 +11,7 @@ import {
 import { isInAppBrowser } from "~/lib/in-app-browser";
 import type { SignInProvider } from "~/lib/sign-in-providers";
 import { sessionStore } from "~/stores/session";
-import { Notice, Panel, SecondaryButton } from "./ui.tsx";
+import { Notice, Panel, SecondaryButton } from "~/components/ui.tsx";
 
 interface LinkedAccountsSectionProps {
   me: Me;

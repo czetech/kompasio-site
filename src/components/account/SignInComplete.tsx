@@ -5,7 +5,7 @@ import { apiOrigin } from "~/lib/env";
 import { safeNext } from "~/lib/next";
 import { sessionStore } from "~/stores/session";
 import NameForm from "./NameForm.tsx";
-import { Loading, Notice, PrimaryButton } from "./ui.tsx";
+import { Loading, Notice, PrimaryButton } from "~/components/ui.tsx";
 
 interface SignInCompleteProps {
   contactEmail: string;

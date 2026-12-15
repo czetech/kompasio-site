@@ -4,7 +4,7 @@ import { Dynamic } from "solid-js/web";
 import { authClient } from "~/lib/auth-client";
 import { errorMessage, NETWORK_ERROR } from "~/lib/auth-messages";
 import type { SignInProvider } from "~/lib/sign-in-providers";
-import { Notice } from "./ui.tsx";
+import { Notice } from "~/components/ui.tsx";
 
 interface ProviderButtonsProps {
   providers: readonly SignInProvider[];

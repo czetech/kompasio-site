@@ -25,7 +25,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   TextButton,
-} from "./ui.tsx";
+} from "~/components/ui.tsx";
 
 interface SignInProps {
   /** `/registracia` asks for the name together with the address. */

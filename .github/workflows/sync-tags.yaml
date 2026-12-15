@@ -1,0 +1,35 @@
+name: Sync Tags
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - content/tags.yaml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  sync:
+    name: Sync tags to kompasio-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: NPM Install
+        run: npm ci
+      # Skipped until the core runs and its key is stored as a secret.
+      - name: Sync
+        env:
+          CORE_API_URL: ${{ vars.CORE_API_URL }}
+          CORE_SYNC_KEY: ${{ secrets.CORE_SYNC_KEY }}
+        run: |
+          if [ -z "$CORE_API_URL" ] || [ -z "$CORE_SYNC_KEY" ]; then
+            echo "::notice::CORE_API_URL or CORE_SYNC_KEY not set; nothing synced."
+            exit 0
+          fi
+          npm run sync:tags

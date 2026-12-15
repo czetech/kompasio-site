@@ -11,6 +11,8 @@ import {
   guidesSchema,
   landingSchema,
   legalPageSchema,
+  onboardingSchema,
+  tagsSchema,
 } from "~/content/schemas";
 
 // Singletons are one file each (`content/<name>.yaml`, entry id = name);
@@ -59,5 +61,13 @@ export const collections = {
   footer: defineCollection({
     loader: glob({ pattern: "footer.yaml", base }),
     schema: footerSchema,
+  }),
+  tags: defineCollection({
+    loader: glob({ pattern: "tags.yaml", base }),
+    schema: tagsSchema,
+  }),
+  onboarding: defineCollection({
+    loader: glob({ pattern: "onboarding.yaml", base }),
+    schema: onboardingSchema,
   }),
 };

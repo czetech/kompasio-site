@@ -11,7 +11,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   TextButton,
-} from "./ui.tsx";
+} from "~/components/ui.tsx";
 
 interface SectionProps {
   me: Me;

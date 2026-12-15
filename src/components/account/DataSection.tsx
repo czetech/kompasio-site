@@ -2,7 +2,7 @@ import type { Component } from "solid-js";
 import { Show, createSignal } from "solid-js";
 import { errorMessage, NETWORK_ERROR } from "~/lib/auth-messages";
 import { apiOrigin } from "~/lib/env";
-import { Notice, Panel, SecondaryButton } from "./ui.tsx";
+import { Notice, Panel, SecondaryButton } from "~/components/ui.tsx";
 
 interface DataSectionProps {
   contactEmail: string;

@@ -5,7 +5,7 @@ import { authClient } from "~/lib/auth-client";
 import { errorMessage, NETWORK_ERROR } from "~/lib/auth-messages";
 import { sessionStore } from "~/stores/session";
 import { NAME_MAX_LENGTH } from "./NameForm.tsx";
-import { Field, Notice, Panel, PrimaryButton } from "./ui.tsx";
+import { Field, Notice, Panel, PrimaryButton } from "~/components/ui.tsx";
 
 interface SectionProps {
   me: Me;

@@ -406,6 +406,828 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/events/{id}.ics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The event as a calendar file */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description iCalendar file; a cancelled event is marked as cancelled */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/calendar": string;
+          };
+        };
+        /** @description No published or cancelled event with this id */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/event-pictures/{id}.jpg": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Picture of a published or cancelled event
+     * @description Cacheable for a year: a changed picture gets a new address. Addresses come with the events.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description JPEG */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "image/jpeg": string;
+          };
+        };
+        /** @description No such picture on a public event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Published and cancelled events in a period
+     * @description Events that overlap the Slovak days `from` to `to` (both included), ordered by start, events already running first. Answers any website without credentials; cacheable for a minute.
+     */
+    get: {
+      parameters: {
+        query: {
+          from: string;
+          to: string;
+          limit?: number;
+          cursor?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of events */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["EventList"];
+          };
+        };
+        /** @description Invalid period */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/events/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One published or cancelled event */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Event"];
+          };
+        };
+        /** @description No published or cancelled event with this id */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/me/event-pictures": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload a picture for an event
+     * @description The file itself is the request body, at most 10 MB. It is stored as one JPEG of at most 1 600 px on the longer side, without the camera's data. Unused uploads are deleted after a day.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
+        };
+      };
+      responses: {
+        /** @description Stored */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["UploadedPicture"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Larger than 10 MB */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not a JPEG, PNG or WebP picture */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description More than 20 uploads in a day */
+        429: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/me/event-pictures/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * An uploaded picture, before it is public
+     * @description For its uploader and for admins.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description JPEG */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "image/jpeg": string;
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such picture of this user */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** All events, latest start first */
+    get: {
+      parameters: {
+        query?: {
+          /** @description Comma-separated statuses, e.g. `published,cancelled`. */
+          status?: string;
+          /** @description Part of the title. */
+          q?: string;
+          limit?: number;
+          cursor?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description One page of events */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEventList"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    /** Add an event; it is published at once */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["EventInput"];
+        };
+      };
+      responses: {
+        /** @description The new event */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid fields, with `issues` */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** An event in any status, with its author and revisions */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description The event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEventDetail"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    /**
+     * Replace the editable fields of an event
+     * @description Send every field, as the form shows them, with the `revision` the edit started from.
+     */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": components["schemas"]["EventUpdate"];
+        };
+      };
+      responses: {
+        /** @description The changed event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Changed by someone else meanwhile */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Invalid fields, with `issues` */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events/{id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark as cancelled; the note is public */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["EventStatusNote"];
+        };
+      };
+      responses: {
+        /** @description The changed event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not possible in the event's present status */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events/{id}/reactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Undo the cancellation */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["EventStatusNote"];
+        };
+      };
+      responses: {
+        /** @description The changed event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not possible in the event's present status */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events/{id}/remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Remove from the calendar */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["EventStatusNote"];
+        };
+      };
+      responses: {
+        /** @description The changed event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not possible in the event's present status */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/events/{id}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Put a removed event back into the calendar */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          "application/json": components["schemas"]["EventStatusNote"];
+        };
+      };
+      responses: {
+        /** @description The changed event */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AdminEvent"];
+          };
+        };
+        /** @description Not signed in */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not an admin, or a request from another origin */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description No such event */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Not possible in the event's present status */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/tags": {
     parameters: {
       query?: never;
@@ -606,6 +1428,249 @@ export interface components {
     };
     ProfileInput: {
       tags: string[];
+    };
+    EventList: {
+      items: components["schemas"]["Event"][];
+      nextCursor: string | null;
+    };
+    Event: {
+      id: number;
+      /** @enum {string} */
+      status: "pending" | "published" | "rejected" | "cancelled" | "removed";
+      /** @example event:camp */
+      type: string;
+      title: string;
+      description: string;
+      /** Format: date-time */
+      startsAt: string;
+      /** Format: date-time */
+      endsAt: string | null;
+      allDay: boolean;
+      online: boolean;
+      location: {
+        name: string | null;
+        address: string | null;
+        town: string | null;
+        /** @enum {string|null} */
+        countyCode: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | null;
+      } | null;
+      audience: {
+        groups: (
+          "children" | "parents" | "families" | "adults" | "professionals"
+        )[];
+        ageFrom: number | null;
+        ageTo: number | null;
+        note: string | null;
+      };
+      price: {
+        free: boolean;
+        text: string | null;
+      };
+      registration: {
+        /** Format: date */
+        deadline: string | null;
+        note: string | null;
+      };
+      goodToKnow: string[];
+      ledBy: string | null;
+      organizer: {
+        name: string;
+        email: string | null;
+        phone: string | null;
+      };
+      url: string | null;
+      picture: components["schemas"]["EventPicture"];
+      cancelNote: string | null;
+      /** Format: uri */
+      shareUrl: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    /** @description Null without a picture; the site then shows the illustration of the type. */
+    EventPicture: {
+      /** Format: uri */
+      url: string;
+      width: number;
+      height: number;
+    } | null;
+    UploadedPicture: {
+      id: string;
+      width: number;
+      height: number;
+      /**
+       * Format: uri
+       * @description For the uploader's preview; the public address comes with the event.
+       */
+      url: string;
+    };
+    AdminEventList: {
+      items: components["schemas"]["AdminEvent"][];
+      nextCursor: string | null;
+    };
+    AdminEvent: components["schemas"]["Event"] & {
+      pictureId: string | null;
+      revision: number;
+      reviewedRevision: number | null;
+      source: string;
+      createdBy: {
+        id: string;
+        name: string;
+        email: string;
+      } | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      publishedAt: string | null;
+      /** Format: date-time */
+      cancelledAt: string | null;
+      reviewNote: string | null;
+    };
+    EventInput: {
+      /**
+       * @description A tag of the `event` namespace.
+       * @example event:camp
+       */
+      type: string;
+      /**
+       * @description 5 to 120 characters after trimming.
+       * @example Denný tábor pri jazere
+       */
+      title: string;
+      /**
+       * @description Plain text; shown under "O čom to je".
+       * @default
+       */
+      description: string;
+      /**
+       * Format: date-time
+       * @example 2027-07-12T08:00:00+02:00
+       */
+      startsAt: string;
+      /**
+       * Format: date-time
+       * @description Empty for an event with a start time only. An all-day event ends at midnight after its last day, Slovak time; empty means one day.
+       * @default null
+       */
+      endsAt: string | null;
+      /**
+       * @description Start and end are then midnights, Slovak time.
+       * @default false
+       */
+      allDay: boolean;
+      /** @default false */
+      online: boolean;
+      /**
+       * @description Required unless the event is online only; `town` and `countyCode` then required.
+       * @default null
+       */
+      location: {
+        /** @default null */
+        name: string | null;
+        /** @default null */
+        address: string | null;
+        /** @default null */
+        town: string | null;
+        /**
+         * @default null
+         * @enum {string|null}
+         */
+        countyCode: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | null;
+      } | null;
+      audience: {
+        groups: (
+          "children" | "parents" | "families" | "adults" | "professionals"
+        )[];
+        /** @default null */
+        ageFrom: number | null;
+        /** @default null */
+        ageTo: number | null;
+        /**
+         * @description Shown on the event page in place of the groups, e.g. "Rodičia školákov".
+         * @default null
+         */
+        note: string | null;
+      };
+      price: {
+        free: boolean;
+        /**
+         * @description Required for a paid event, e.g. "120 €".
+         * @default null
+         * @example 120 €
+         */
+        text: string | null;
+      };
+      /**
+       * @default {
+       *       "deadline": null,
+       *       "note": null
+       *     }
+       */
+      registration: {
+        /**
+         * Format: date
+         * @default null
+         */
+        deadline: string | null;
+        /** @default null */
+        note: string | null;
+      };
+      /**
+       * @description Up to six short points, "Dobré vedieť".
+       * @default []
+       */
+      goodToKnow: string[];
+      /** @default null */
+      ledBy: string | null;
+      organizer: {
+        name: string;
+        /**
+         * Format: email
+         * @default null
+         */
+        email: string | null;
+        /** @default null */
+        phone: string | null;
+      };
+      /**
+       * Format: uri
+       * @description The event on the organiser's pages. Required unless an e-mail address or a phone number is given.
+       * @default null
+       */
+      url: string | null;
+      /**
+       * @description From `POST /v1/me/event-pictures`.
+       * @default null
+       */
+      pictureId: string | null;
+      /**
+       * @description The author may publish the organiser's e-mail and phone; required when either is given.
+       * @default false
+       */
+      contactConsent: boolean;
+    };
+    AdminEventDetail: components["schemas"]["AdminEvent"] & {
+      revisions: components["schemas"]["EventRevision"][];
+    };
+    EventRevision: {
+      revision: number;
+      action: string;
+      actorRole: string;
+      actor: {
+        id: string;
+        name: string;
+        email: string;
+      } | null;
+      note: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    EventUpdate: components["schemas"]["EventInput"] & {
+      /** @description The revision the edit started from; a different current revision answers 409. */
+      revision: number;
+    };
+    EventStatusNote: {
+      /** @default null */
+      note: string | null;
     };
     Tag: {
       /** @example age:4-6 */

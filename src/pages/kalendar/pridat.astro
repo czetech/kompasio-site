@@ -1,0 +1,25 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import EventForm from "~/components/calendar/EventForm.tsx";
+import { loadCalendarContent } from "~/lib/calendar-content";
+
+const content = await loadCalendarContent();
+---
+
+<BaseLayout title="Pridať podujatie" noindex>
+  <Section heading="Pridať podujatie">
+    <EventForm
+      client:only="solid-js"
+      mode="create"
+      types={content.types}
+      regions={content.regions}
+      contactEmail={content.contactEmail}
+    />
+    <noscript>
+      <p class="px-6 text-center">
+        Na tento formulár potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>

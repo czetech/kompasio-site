@@ -21,6 +21,11 @@ export const navItemsPrimary: NavItem[] = [
     test: "^/(?:navody|zivotne-situacie)(?:/|$)",
   },
   {
+    title: global.data.navItemEvents,
+    href: "/kalendar",
+    test: "^/kalendar(?:/|$)",
+  },
+  {
     title: global.data.navItemContact,
     href: "/kontakt",
   },

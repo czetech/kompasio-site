@@ -8,7 +8,9 @@ type SingletonCollection =
   | "donate"
   | "vop"
   | "gdpr"
-  | "footer";
+  | "footer"
+  | "tags"
+  | "onboarding";
 
 /**
  * Loads a single-file content collection (`content/<name>.yaml`).

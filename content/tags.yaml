@@ -1,0 +1,48 @@
+namespaces:
+  - key: event
+    label: Typ podujatia
+    tags:
+      - key: event:camp
+        label: Tábor
+      - key: event:webinar
+        label: Webinár
+      - key: event:support-group
+        label: Podporná skupina
+      - key: event:workshop
+        label: Workshop
+      - key: event:themed
+        label: Tematické
+      - key: event:other
+        label: Iné
+  - key: region
+    label: Kraj
+    tags:
+      - key: region:1
+        label: Bratislavský kraj
+      - key: region:2
+        label: Trnavský kraj
+      - key: region:3
+        label: Trenčiansky kraj
+      - key: region:4
+        label: Nitriansky kraj
+      - key: region:5
+        label: Žilinský kraj
+      - key: region:6
+        label: Banskobystrický kraj
+      - key: region:7
+        label: Prešovský kraj
+      - key: region:8
+        label: Košický kraj
+  - key: age
+    label: Vek dieťaťa
+    tags:
+      - key: age:0-3
+        label: 0 – 3 roky
+      - key: age:4-6
+        label: 4 – 6 rokov
+      - key: age:7-10
+        label: 7 – 10 rokov
+      - key: age:11-15
+        label: 11 – 15 rokov
+      - key: age:16+
+        label: 16 a viac

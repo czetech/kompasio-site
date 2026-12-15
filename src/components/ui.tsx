@@ -2,9 +2,9 @@ import type { Component, JSX, ParentComponent } from "solid-js";
 import { Show, createUniqueId, splitProps } from "solid-js";
 
 /**
- * Building blocks of the account screens (plan §4.3): one column, the label
- * above each field, errors next to the field and announced to screen readers,
- * targets at least 44 px high.
+ * Building blocks of the account and calendar screens (plan §4.3, §5.5): the
+ * label above each field, errors next to the field and announced to screen
+ * readers, targets at least 44 px high.
  */
 
 interface FieldProps extends JSX.InputHTMLAttributes<HTMLInputElement> {
@@ -166,3 +166,46 @@ export const Loading: Component = () => (
     Načítava sa…
   </p>
 );
+
+/** Links that look like `PrimaryButton` and `SecondaryButton`. */
+export const LINK_BUTTON = {
+  primary: `${buttonBase} bg-vibrant-blue text-shuttle-white
+    hover:bg-vibrant-blue-dark`,
+  secondary: `${buttonBase} text-vibrant-blue hover:bg-shuttle-white-dark
+    border-2`,
+} as const;
+
+interface ChipProps extends Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-pressed"
+> {
+  pressed: boolean;
+}
+
+/** An on/off switch drawn as a pill: the calendar's filters, the form's choices. */
+export const Chip: ParentComponent<ChipProps> = (props) => {
+  const [local, buttonProps] = splitProps(props, [
+    "pressed",
+    "class",
+    "children",
+  ]);
+  return (
+    <button
+      type="button"
+      aria-pressed={local.pressed}
+      class={`focus-visible:outline-vibrant-blue inline-flex min-h-10
+        items-center justify-center gap-x-2 rounded-full border-2 px-3.5 text-sm
+        font-medium whitespace-nowrap focus-visible:outline-2
+        focus-visible:outline-offset-2`}
+      classList={{
+        "bg-red-orange border-red-orange text-shuttle-white": local.pressed,
+        "border-frontier-gray/50 bg-shuttle-white text-space-blue hover:bg-shuttle-white-dark":
+          !local.pressed,
+        [local.class ?? ""]: !!local.class,
+      }}
+      {...buttonProps}
+    >
+      {local.children}
+    </button>
+  );
+};

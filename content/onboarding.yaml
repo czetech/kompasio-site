@@ -1,0 +1,49 @@
+questions:
+  - key: region
+    title: V ktorom kraji bývate?
+    type: single
+    options:
+      - label: Bratislavský kraj
+        tags:
+          - region:1
+      - label: Trnavský kraj
+        tags:
+          - region:2
+      - label: Trenčiansky kraj
+        tags:
+          - region:3
+      - label: Nitriansky kraj
+        tags:
+          - region:4
+      - label: Žilinský kraj
+        tags:
+          - region:5
+      - label: Banskobystrický kraj
+        tags:
+          - region:6
+      - label: Prešovský kraj
+        tags:
+          - region:7
+      - label: Košický kraj
+        tags:
+          - region:8
+  - key: age
+    title: Koľko rokov má vaše dieťa?
+    hint: Ak máte viac detí, vyberte všetky vekové skupiny.
+    type: multi
+    options:
+      - label: 0 – 3 roky
+        tags:
+          - age:0-3
+      - label: 4 – 6 rokov
+        tags:
+          - age:4-6
+      - label: 7 – 10 rokov
+        tags:
+          - age:7-10
+      - label: 11 – 15 rokov
+        tags:
+          - age:11-15
+      - label: 16 a viac
+        tags:
+          - age:16+

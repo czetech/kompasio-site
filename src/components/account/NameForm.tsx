@@ -3,7 +3,7 @@ import { Show, createSignal, onMount } from "solid-js";
 import { authClient } from "~/lib/auth-client";
 import { errorMessage, NETWORK_ERROR } from "~/lib/auth-messages";
 import { sessionStore } from "~/stores/session";
-import { Field, Notice, PrimaryButton } from "./ui.tsx";
+import { Field, Notice, PrimaryButton } from "~/components/ui.tsx";
 
 export const NAME_MAX_LENGTH = 100;
 

@@ -25,6 +25,17 @@
   --color-vibrant-blue-dark: hsl(240, 100%, 40%);
   --color-vibrant-blue-light: hsl(240, 100%, 60%);
 
+  /*
+   * Event types of the calendar, from the Kompasio team's design: marks in the
+   * month grid and dots on the type chips (src/lib/event-types.ts).
+   */
+  --color-event-camp: #ba7517;
+  --color-event-webinar: #378add;
+  --color-event-support-group: #0f6e56;
+  --color-event-workshop: #d4537e;
+  --color-event-themed: #7a3fd0;
+  --color-event-other: #6b6e8f;
+
   --font-sans: "Poppins", sans-serif;
 
   @keyframes draw {

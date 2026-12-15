@@ -1,0 +1,24 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import Calendar from "~/components/calendar/Calendar.tsx";
+import { loadCalendarContent } from "~/lib/calendar-content";
+
+const content = await loadCalendarContent();
+---
+
+<BaseLayout title="Kalendár podujatí">
+  <Section heading="Kalendár podujatí">
+    <Calendar
+      client:only="solid-js"
+      types={content.types}
+      questions={content.questions}
+      contactEmail={content.contactEmail}
+    />
+    <noscript>
+      <p class="px-6 text-center">
+        Na kalendár potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>
