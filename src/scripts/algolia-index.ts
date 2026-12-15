@@ -123,7 +123,9 @@ async function syncSingle(
   body: AlgoliaObject | null,
 ) {
   if (body === null) {
-    console.log(`- ID ${objectID} not in source, deleting from Algolia`);
+    console.log(
+      `- ID ${objectID} not in source or not public, deleting from Algolia`,
+    );
     await client.deleteObject({ indexName, objectID });
   } else {
     await client.addOrUpdateObject({ indexName, objectID, body });
@@ -231,7 +233,9 @@ async function indexGuidesJourneys(singleId: string | null) {
   const categoriesByUuid = new Map(
     (await loadGuideCategories()).map((file) => [file.data.uuid, file.data]),
   );
-  const files = await loadGuideJourneys();
+  // Only published guides have pages, so only they may be searchable. In
+  // single-object mode an unpublished guide counts as missing and is deleted.
+  const files = (await loadGuideJourneys()).filter((file) => file.data.active);
 
   const buildObject = async ({ slug, data }: ContentFile<GuideJourney>) => {
     const steps = [];
