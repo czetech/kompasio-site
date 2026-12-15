@@ -123,7 +123,7 @@ const breadcrumbItems = [
       <aside>
         <StepListToggle client:load />
         <nav
-          transition:persist
+          transition:persist={`step-list-${journey.uuid}`}
           id="step-list-content"
           class={`bg-shuttle-white-dark border-vibrant-blue invisible fixed
             right-6 bottom-24 h-[calc(100dvh_-_var(--spacing)_*_32)]
