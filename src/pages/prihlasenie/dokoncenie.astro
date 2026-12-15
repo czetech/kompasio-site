@@ -1,0 +1,22 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import SignInComplete from "~/components/account/SignInComplete.tsx";
+import { getSingleton } from "~/lib/content";
+
+const contact = await getSingleton("contact");
+---
+
+<BaseLayout title="Prihlásenie" noindex>
+  <Section heading="Prihlásenie">
+    <SignInComplete
+      client:only="solid-js"
+      contactEmail={contact.data.emailAddress}
+    />
+    <noscript>
+      <p class="px-6 text-center">
+        Na prihlásenie potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import Account from "~/components/account/Account.tsx";
+import { getSingleton } from "~/lib/content";
+
+const contact = await getSingleton("contact");
+---
+
+<BaseLayout title="Môj účet" noindex>
+  <Section heading="Môj účet">
+    <Account client:only="solid-js" contactEmail={contact.data.emailAddress} />
+    <noscript>
+      <p class="px-6 text-center">
+        Na nastavenia účtu potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>

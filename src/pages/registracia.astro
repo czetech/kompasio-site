@@ -1,0 +1,23 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import SignIn from "~/components/account/SignIn.tsx";
+import { getSingleton } from "~/lib/content";
+
+const contact = await getSingleton("contact");
+---
+
+<BaseLayout title="Registrácia" noindex>
+  <Section heading="Registrácia">
+    <SignIn
+      client:only="solid-js"
+      mode="register"
+      contactEmail={contact.data.emailAddress}
+    />
+    <noscript>
+      <p class="px-6 text-center">
+        Na registráciu potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>

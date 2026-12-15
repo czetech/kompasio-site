@@ -1,0 +1,35 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Section from "~/components/Section.astro";
+import SignIn from "~/components/account/SignIn.tsx";
+import { getSingleton } from "~/lib/content";
+
+const contact = await getSingleton("contact");
+---
+
+<BaseLayout title="Prihlásenie" noindex>
+  <script is:inline>
+    // The link in the sign-in e-mail carries the code after "#". Take it out of
+    // the address bar before analytics starts; the sign-in island reads it here.
+    if (/(?:^#|&)kod=/.test(location.hash)) {
+      window.kompasioSignInLink = location.hash.slice(1);
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    }
+  </script>
+  <Section heading="Prihlásenie">
+    <SignIn
+      client:only="solid-js"
+      mode="sign-in"
+      contactEmail={contact.data.emailAddress}
+    />
+    <noscript>
+      <p class="px-6 text-center">
+        Na prihlásenie potrebujete prehliadač so zapnutým JavaScriptom.
+      </p>
+    </noscript>
+  </Section>
+</BaseLayout>

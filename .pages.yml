@@ -616,6 +616,86 @@ content:
         description: Settings modal necessary block cookie 2 column 4.
         type: text
         required: true
+      - name: settingsBlocksNecessaryCookie3Col1
+        label: Settings necessary block cookie 3 col 1
+        description: Settings modal necessary block cookie 3 column 1.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie3Col2
+        label: Settings necessary block cookie 3 col 2
+        description: Settings modal necessary block cookie 3 column 2.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie3Col3
+        label: Settings necessary block cookie 3 col 3
+        description: Settings modal necessary block cookie 3 column 3.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie3Col4
+        label: Settings necessary block cookie 3 col 4
+        description: Settings modal necessary block cookie 3 column 4.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie4Col1
+        label: Settings necessary block cookie 4 col 1
+        description: Settings modal necessary block cookie 4 column 1.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie4Col2
+        label: Settings necessary block cookie 4 col 2
+        description: Settings modal necessary block cookie 4 column 2.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie4Col3
+        label: Settings necessary block cookie 4 col 3
+        description: Settings modal necessary block cookie 4 column 3.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie4Col4
+        label: Settings necessary block cookie 4 col 4
+        description: Settings modal necessary block cookie 4 column 4.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie5Col1
+        label: Settings necessary block cookie 5 col 1
+        description: Settings modal necessary block cookie 5 column 1.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie5Col2
+        label: Settings necessary block cookie 5 col 2
+        description: Settings modal necessary block cookie 5 column 2.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie5Col3
+        label: Settings necessary block cookie 5 col 3
+        description: Settings modal necessary block cookie 5 column 3.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie5Col4
+        label: Settings necessary block cookie 5 col 4
+        description: Settings modal necessary block cookie 5 column 4.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie6Col1
+        label: Settings necessary block cookie 6 col 1
+        description: Settings modal necessary block cookie 6 column 1.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie6Col2
+        label: Settings necessary block cookie 6 col 2
+        description: Settings modal necessary block cookie 6 column 2.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie6Col3
+        label: Settings necessary block cookie 6 col 3
+        description: Settings modal necessary block cookie 6 column 3.
+        type: text
+        required: true
+      - name: settingsBlocksNecessaryCookie6Col4
+        label: Settings necessary block cookie 6 col 4
+        description: Settings modal necessary block cookie 6 column 4.
+        type: text
+        required: true
       - name: settingsBlocksAnalyticsTitle
         label: Settings analytics block title
         description: Settings modal analytics block title.

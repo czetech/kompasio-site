@@ -179,6 +179,30 @@ export const runCookieConsent = () => {
                   col3: content.settingsBlocksNecessaryCookie2Col3,
                   col4: content.settingsBlocksNecessaryCookie2Col4,
                 },
+                {
+                  col1: content.settingsBlocksNecessaryCookie3Col1,
+                  col2: content.settingsBlocksNecessaryCookie3Col2,
+                  col3: content.settingsBlocksNecessaryCookie3Col3,
+                  col4: content.settingsBlocksNecessaryCookie3Col4,
+                },
+                {
+                  col1: content.settingsBlocksNecessaryCookie4Col1,
+                  col2: content.settingsBlocksNecessaryCookie4Col2,
+                  col3: content.settingsBlocksNecessaryCookie4Col3,
+                  col4: content.settingsBlocksNecessaryCookie4Col4,
+                },
+                {
+                  col1: content.settingsBlocksNecessaryCookie5Col1,
+                  col2: content.settingsBlocksNecessaryCookie5Col2,
+                  col3: content.settingsBlocksNecessaryCookie5Col3,
+                  col4: content.settingsBlocksNecessaryCookie5Col4,
+                },
+                {
+                  col1: content.settingsBlocksNecessaryCookie6Col1,
+                  col2: content.settingsBlocksNecessaryCookie6Col2,
+                  col3: content.settingsBlocksNecessaryCookie6Col3,
+                  col4: content.settingsBlocksNecessaryCookie6Col4,
+                },
               ],
             },
             {

@@ -22,3 +22,16 @@ declare module "minimasonry" {
     destroy(): void;
   }
 }
+
+interface ImportMetaEnv {
+  /** Origin of kompasio-core; overrides the one derived from the page's host. */
+  readonly PUBLIC_API_ORIGIN?: string;
+}
+
+interface Window {
+  /**
+   * `kod=…&email=…` from the link in the sign-in e-mail, taken out of the
+   * address bar by an inline script on `/prihlasenie`.
+   */
+  kompasioSignInLink?: string | undefined;
+}

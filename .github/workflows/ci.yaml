@@ -6,7 +6,7 @@ permissions:
   packages: write
 jobs:
   check:
-    name: Type check and format
+    name: Check and test
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -21,6 +21,8 @@ jobs:
         run: npm ci
       - name: Check
         run: npm run check
+      - name: Test
+        run: npm test
 
   image:
     name: Build image

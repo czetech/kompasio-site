@@ -8,6 +8,7 @@ import {
   on,
   onMount,
 } from "solid-js";
+import AccountMenu from "./AccountMenu.tsx";
 import Circle from "./Circle.tsx";
 import SearchIcon from "lucide-solid/icons/search";
 import X from "lucide-solid/icons/x";
@@ -193,7 +194,8 @@ const Nav: ParentComponent<NavProps> = (props) => {
             </button>
           </Show>
         </div>
-        <div class="flex justify-end md:w-48">
+        <div class="flex justify-end gap-x-2 md:w-48">
+          <AccountMenu />
           <button type="button" data-nav-menu-button onClick={handleMenuClick}>
             <Circle>
               <svg

@@ -17,11 +17,13 @@ const { partial = false } = Astro.props;
 const global = await getSingleton("global");
 ---
 
+{/* z-20: the transition name makes the header a stacking context of its own,
+  so without it page content with transforms is drawn over the account menu. */}
 <header
   id="header"
   transition:persist
   transition:name="header"
-  class="text-vibrant-blue border-b-2 p-3 lg:p-4"
+  class="text-vibrant-blue relative z-20 border-b-2 p-3 lg:p-4"
 >
   <Nav
     client:load

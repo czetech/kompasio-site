@@ -11,9 +11,13 @@ import { getSingleton } from "~/lib/content";
 interface Props {
   /** Lock the page to the viewport height (pages with their own scroll area). */
   strictHeight?: boolean;
+  /** Page name, shown before "Kompasio" in the browser tab. */
+  title?: string;
+  /** Keep the page out of search engines (account pages). */
+  noindex?: boolean;
 }
 
-const { strictHeight = false } = Astro.props;
+const { strictHeight = false, title, noindex = false } = Astro.props;
 
 const global = await getSingleton("global");
 ---
@@ -29,6 +33,7 @@ const global = await getSingleton("global");
       <meta name="keywords" content={global.data.metaKeywords.join()} />
     )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:description" content={global.data.metaDescription} />
     <meta
       property="og:image"
@@ -37,7 +42,7 @@ const global = await getSingleton("global");
     <meta property="og:title" content={global.data.metaTitle} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.json" />
-    <title>{global.data.metaTitle}</title>
+    <title>{title ? `${title} – Kompasio` : global.data.metaTitle}</title>
     <script src="../lib/cookieconsent.ts"></script>
     <ClientRouter fallback="none" />
   </head>
