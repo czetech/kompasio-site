@@ -34,6 +34,9 @@ describe("API address (P16)", () => {
     expect(apiOriginFor("test.kompasio.sk")).toBe(
       "https://api.test.kompasio.sk",
     );
+    expect(apiOriginFor("kompasio-site-stag.apps.czetech.net")).toBe(
+      "https://kompasio-core-stag.apps.czetech.net",
+    );
     expect(apiOriginFor("localhost")).toBe("http://localhost:3000");
     expect(apiOriginFor("127.0.0.1")).toBe("http://127.0.0.1:3000");
   });
