@@ -119,6 +119,11 @@ jobs:
 
   trigger_deploy:
     name: Trigger Deploy
+    # kompasio-deploy builds production from main, so only a push to main that
+    # passed the check asks for it (review CI-1). Other branches publish their
+    # image and chart for staging and leave production alone.
+    needs: [check]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       - name: Dispatch
